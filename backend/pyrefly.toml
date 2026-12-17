@@ -1,0 +1,12 @@
+project-includes = ["**/*.py"]
+project-excludes = [".venv/**", "**/__pycache__/**", "**/migrations/**"]
+search-path = ["."]
+python-interpreter-path = ".venv/Scripts/python.exe"
+site-package-path = [".venv/Lib/site-packages"]
+python-version = "3.13"
+python-platform = "windows"
+
+[errors]
+# Django/DRF metaclass conventions (ModelSerializer.Meta, Meta.fields extension, UUIDField pk override)
+bad-override = false
+bad-override-mutable-attribute = false

@@ -1,0 +1,120 @@
+import React from 'react';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { IncidentSummary } from '../models/types';
+import { colors, radii, shadows, spacing, typography } from '../theme';
+import { formatCasablancaDate } from '../utils/constants';
+import { StatusBadge } from './StatusBadge';
+
+interface Props {
+  incident: IncidentSummary;
+  onPress: () => void;
+}
+
+export function IncidentCard({ incident, onPress }: Props) {
+  const locText =
+    incident.location?.landmark ||
+    incident.location?.zone_name ||
+    (incident.location?.has_coordinates ? 'Point GPS confirmé' : 'À localiser');
+
+  return (
+    <TouchableOpacity
+      activeOpacity={0.85}
+      onPress={onPress}
+      style={[styles.card, shadows.card]}
+    >
+      <View style={styles.topRow}>
+        <Text style={styles.ref}>{incident.reference}</Text>
+        <StatusBadge status={incident.status} label={incident.status_label} />
+      </View>
+
+      <Text style={styles.category}>{incident.effective_type_label}</Text>
+
+      <View style={styles.metaRow}>
+        <Ionicons name="location-outline" size={14} color={colors.textSecondary} />
+        <Text style={styles.metaText} numberOfLines={1}>
+          {locText}
+        </Text>
+      </View>
+
+      <View style={styles.bottomRow}>
+        <Text style={styles.date}>{formatCasablancaDate(incident.received_at)}</Text>
+        <View style={styles.badges}>
+          {incident.injuries === 'oui' ? (
+            <Text style={styles.urgentTag}>Blessés signalés</Text>
+          ) : null}
+          {incident.media_count > 0 ? (
+            <Text style={styles.mediaTag}>{incident.media_count} photo(s)</Text>
+          ) : null}
+        </View>
+      </View>
+    </TouchableOpacity>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: {
+    backgroundColor: colors.surface,
+    borderRadius: radii.md,
+    borderWidth: 1,
+    borderColor: colors.borderLight,
+    padding: spacing.md,
+    marginBottom: spacing.md,
+  },
+  topRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  ref: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: colors.navy,
+  },
+  category: {
+    ...typography.subtitle,
+    marginTop: spacing.xs,
+  },
+  metaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginTop: spacing.xs,
+  },
+  metaText: {
+    ...typography.caption,
+    flex: 1,
+  },
+  bottomRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: spacing.sm,
+  },
+  date: {
+    fontSize: 12,
+    color: colors.textMuted,
+  },
+  badges: {
+    flexDirection: 'row',
+    gap: spacing.xs,
+  },
+  urgentTag: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: colors.danger,
+    backgroundColor: colors.dangerSoft,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 4,
+  },
+  mediaTag: {
+    fontSize: 11,
+    color: colors.textSecondary,
+    backgroundColor: colors.surfaceAlt,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 4,
+  },
+});

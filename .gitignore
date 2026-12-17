@@ -1,0 +1,36 @@
+# Python / Django
+*.pyc
+__pycache__/
+*.py[cod]
+backend/.venv/
+backend/venv/
+backend/.env
+.env
+*.sqlite3
+backend/media/private/
+backend/staticfiles/
+backend/htmlcov/
+.coverage
+.pytest_cache/
+
+# Node / React Native / Expo
+mobile/node_modules/
+mobile/.expo/
+mobile/dist/
+mobile/web-build/
+mobile/*.jks
+mobile/*.p8
+mobile/*.p12
+mobile/*.key
+mobile/*.mobileprovision
+mobile/*.orig.*
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+spec_extracted.txt

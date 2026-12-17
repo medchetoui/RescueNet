@@ -1,0 +1,49 @@
+{
+  "expo": {
+    "name": "RescueNet",
+    "slug": "rescuenet",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Votre position sert à proposer le lieu de l'incident. Vous pourrez le modifier.",
+        "NSPhotoLibraryUsageDescription": "Permet de joindre facultativement jusqu'à trois photos à un signalement."
+      }
+    },
+    "android": {
+      "package": "ma.emsi.rescuenet",
+      "adaptiveIcon": {
+        "backgroundColor": "#0F2342",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION"
+      ],
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Votre position sert à proposer le lieu de l'incident. Vous pourrez le modifier."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Permet de joindre facultativement des photographies à un signalement."
+        }
+      ]
+    ]
+  }
+}
