@@ -219,6 +219,7 @@ OLLAMA_BASE_URL = os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434").rs
 OLLAMA_MODEL = os.environ.get("OLLAMA_MODEL", "qwen2.5:3b")
 OLLAMA_TIMEOUT_SECONDS = int(os.environ.get("OLLAMA_TIMEOUT_SECONDS", "30"))
 OLLAMA_MAX_RETRIES = int(os.environ.get("OLLAMA_MAX_RETRIES", "2"))
+WHISPER_MODEL = os.environ.get("WHISPER_MODEL", "small")
 
 # Sécurité HTTPS / En-têtes (activables en production via env)
 SECURE_CONTENT_TYPE_NOSNIFF = True

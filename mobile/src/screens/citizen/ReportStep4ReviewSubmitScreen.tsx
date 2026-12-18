@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import {
@@ -24,6 +24,16 @@ export function ReportStep4ReviewSubmitScreen({ route, navigation }: Props) {
   const [submitting, setSubmitting] = useState(false);
 
   const draft = submittedResult || initialDraft;
+  const isReceived = draft?.transmissionStatus === 'received';
+
+  useEffect(() => {
+    if (isReceived) {
+      navigation.setOptions({
+        headerBackVisible: false,
+        gestureEnabled: false,
+      });
+    }
+  }, [isReceived, navigation]);
 
   if (!draft) {
     return (
@@ -61,7 +71,6 @@ export function ReportStep4ReviewSubmitScreen({ route, navigation }: Props) {
     }
   };
 
-  const isReceived = draft.transmissionStatus === 'received';
   const isMediaFailed = draft.transmissionStatus === 'media_failed';
   const isUnconfirmed = draft.transmissionStatus === 'unconfirmed';
 

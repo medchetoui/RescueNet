@@ -46,7 +46,11 @@ export function ReportStep2DetailsScreen({ route, navigation }: Props) {
   if (!draft) {
     return (
       <View style={styles.container}>
-        <ErrorState message="Brouillon introuvable." />
+        <ErrorState message="Ce signalement a déjà été transmis ou le brouillon a expiré." />
+        <PrimaryButton
+          title="Retour à l’accueil"
+          onPress={() => navigation.navigate('PublicHome')}
+        />
       </View>
     );
   }

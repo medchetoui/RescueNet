@@ -1,10 +1,17 @@
-import React from 'react';
-import { NavigationContainer } from '@react-navigation/native';
+import React, { useMemo } from 'react';
+import { TouchableOpacity } from 'react-native';
+import {
+  DarkTheme,
+  DefaultTheme,
+  NavigationContainer,
+  Theme as NavigationTheme,
+} from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
 import { LoadingState } from '../components';
 import { useAuth } from '../contexts/AuthContext';
+import { useTheme } from '../contexts/ThemeContext';
 import { LoginScreen } from '../screens/auth/LoginScreen';
 import { ProfileScreen } from '../screens/auth/ProfileScreen';
 import { RegisterScreen } from '../screens/auth/RegisterScreen';
@@ -22,35 +29,93 @@ import { CoordinatorIncidentsScreen } from '../screens/coordinator/CoordinatorIn
 import { ContactsDirectoryScreen } from '../screens/shared/ContactsDirectoryScreen';
 import { ManualShareScreen } from '../screens/shared/ManualShareScreen';
 import { NotificationsScreen } from '../screens/shared/NotificationsScreen';
+import { VoiceAssistantScreen } from '../screens/shared/VoiceAssistantScreen';
 import { TeamDashboardScreen } from '../screens/team/TeamDashboardScreen';
 import { TeamMissionDetailScreen } from '../screens/team/TeamMissionDetailScreen';
-import { colors } from '../theme';
+import { spacing } from '../theme';
 import { RootStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<RootStackParamList>();
 
-const defaultHeaderOptions = {
-  headerStyle: { backgroundColor: colors.navy },
-  headerTintColor: colors.textOnDark,
-  headerTitleStyle: { fontWeight: '700' as const },
-};
+function ThemeToggleButton() {
+  const { isDark, toggleTheme, colors } = useTheme();
+  return (
+    <TouchableOpacity
+      onPress={toggleTheme}
+      accessibilityRole="button"
+      accessibilityLabel={isDark ? 'Passer en mode clair' : 'Passer en mode sombre'}
+      hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+      style={{ marginRight: spacing.xs, padding: 6 }}
+    >
+      <Ionicons
+        name={isDark ? 'sunny-outline' : 'moon-outline'}
+        size={21}
+        color={colors.textOnDark}
+      />
+    </TouchableOpacity>
+  );
+}
+
+function useSharedScreenOptions() {
+  const { colors, isDark, reducedMotion } = useTheme();
+
+  const headerBg = isDark ? '#0B1220' : colors.navy;
+
+  const stackOptions = useMemo(
+    () => ({
+      headerStyle: { backgroundColor: headerBg },
+      headerTintColor: colors.textOnDark,
+      headerTitleStyle: { fontWeight: '700' as const },
+      headerShadowVisible: false,
+      headerRight: () => <ThemeToggleButton />,
+      animation: (reducedMotion ? 'none' : 'fade_from_bottom') as 'none' | 'fade_from_bottom',
+      contentStyle: { backgroundColor: colors.background },
+    }),
+    [colors.background, colors.textOnDark, headerBg, reducedMotion]
+  );
+
+  const tabOptions = useMemo(
+    () => ({
+      headerStyle: { backgroundColor: headerBg },
+      headerTintColor: colors.textOnDark,
+      headerTitleStyle: { fontWeight: '700' as const },
+      headerShadowVisible: false,
+      headerRight: () => <ThemeToggleButton />,
+      tabBarActiveTintColor: isDark ? '#F8FAFC' : colors.navy,
+      tabBarInactiveTintColor: colors.textMuted,
+      tabBarStyle: {
+        backgroundColor: colors.surface,
+        borderTopColor: colors.borderLight,
+        borderTopWidth: 1,
+        paddingTop: 4,
+      },
+      tabBarLabelStyle: {
+        fontSize: 11,
+        fontWeight: '600' as const,
+      },
+    }),
+    [colors.borderLight, colors.navy, colors.surface, colors.textMuted, colors.textOnDark, headerBg, isDark]
+  );
+
+  return { stackOptions, tabOptions };
+}
 
 function CitizenTabs() {
+  const { tabOptions } = useSharedScreenOptions();
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
-        ...defaultHeaderOptions,
-        tabBarActiveTintColor: colors.navy,
-        tabBarInactiveTintColor: colors.textMuted,
-        tabBarIcon: ({ color, size }) => {
-          const map: Record<string, keyof typeof Ionicons.glyphMap> = {
-            PublicHome: 'home-outline',
-            IncidentHistory: 'list-outline',
-            Notifications: 'notifications-outline',
-            Profile: 'person-outline',
+        ...tabOptions,
+        tabBarIcon: ({ color, size, focused }) => {
+          const map: Record<string, [keyof typeof Ionicons.glyphMap, keyof typeof Ionicons.glyphMap]> = {
+            PublicHome: ['home', 'home-outline'],
+            IncidentHistory: ['list', 'list-outline'],
+            Notifications: ['notifications', 'notifications-outline'],
+            Profile: ['person', 'person-outline'],
           };
-          return <Ionicons name={map[route.name] || 'ellipse'} size={size} color={color} />;
+          const [activeIcon, inactiveIcon] = map[route.name] || ['ellipse', 'ellipse-outline'];
+          return <Ionicons name={focused ? activeIcon : inactiveIcon} size={size} color={color} />;
         },
       })}
     >
@@ -71,20 +136,20 @@ function CitizenTabs() {
 }
 
 function CoordinatorTabs() {
+  const { tabOptions } = useSharedScreenOptions();
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
-        ...defaultHeaderOptions,
-        tabBarActiveTintColor: colors.navy,
-        tabBarInactiveTintColor: colors.textMuted,
-        tabBarIcon: ({ color, size }) => {
-          const map: Record<string, keyof typeof Ionicons.glyphMap> = {
-            CoordinatorDashboard: 'stats-chart-outline',
-            CoordinatorIncidents: 'map-outline',
-            Notifications: 'notifications-outline',
-            Profile: 'person-outline',
+        ...tabOptions,
+        tabBarIcon: ({ color, size, focused }) => {
+          const map: Record<string, [keyof typeof Ionicons.glyphMap, keyof typeof Ionicons.glyphMap]> = {
+            CoordinatorDashboard: ['stats-chart', 'stats-chart-outline'],
+            CoordinatorIncidents: ['map', 'map-outline'],
+            Notifications: ['notifications', 'notifications-outline'],
+            Profile: ['person', 'person-outline'],
           };
-          return <Ionicons name={map[route.name] || 'ellipse'} size={size} color={color} />;
+          const [activeIcon, inactiveIcon] = map[route.name] || ['ellipse', 'ellipse-outline'];
+          return <Ionicons name={focused ? activeIcon : inactiveIcon} size={size} color={color} />;
         },
       })}
     >
@@ -109,19 +174,19 @@ function CoordinatorTabs() {
 }
 
 function TeamTabs() {
+  const { tabOptions } = useSharedScreenOptions();
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
-        ...defaultHeaderOptions,
-        tabBarActiveTintColor: colors.navy,
-        tabBarInactiveTintColor: colors.textMuted,
-        tabBarIcon: ({ color, size }) => {
-          const map: Record<string, keyof typeof Ionicons.glyphMap> = {
-            TeamDashboard: 'shield-outline',
-            Notifications: 'notifications-outline',
-            Profile: 'person-outline',
+        ...tabOptions,
+        tabBarIcon: ({ color, size, focused }) => {
+          const map: Record<string, [keyof typeof Ionicons.glyphMap, keyof typeof Ionicons.glyphMap]> = {
+            TeamDashboard: ['shield', 'shield-outline'],
+            Notifications: ['notifications', 'notifications-outline'],
+            Profile: ['person', 'person-outline'],
           };
-          return <Ionicons name={map[route.name] || 'ellipse'} size={size} color={color} />;
+          const [activeIcon, inactiveIcon] = map[route.name] || ['ellipse', 'ellipse-outline'];
+          return <Ionicons name={focused ? activeIcon : inactiveIcon} size={size} color={color} />;
         },
       })}
     >
@@ -142,15 +207,32 @@ function TeamTabs() {
 
 export function RootNavigator() {
   const { user, isLoading } = useAuth();
+  const { colors, isDark } = useTheme();
+  const { stackOptions } = useSharedScreenOptions();
+
+  const navTheme: NavigationTheme = useMemo(() => {
+    const base = isDark ? DarkTheme : DefaultTheme;
+    return {
+      ...base,
+      colors: {
+        ...base.colors,
+        background: colors.background,
+        card: colors.surface,
+        text: colors.textPrimary,
+        border: colors.borderLight,
+        primary: colors.danger,
+      },
+    };
+  }, [colors, isDark]);
 
   if (isLoading) {
     return <LoadingState message="Ouverture sécurisée de RescueNet..." />;
   }
 
   return (
-    <NavigationContainer>
+    <NavigationContainer theme={navTheme}>
       {!user ? (
-        <Stack.Navigator screenOptions={defaultHeaderOptions} initialRouteName="PublicHome">
+        <Stack.Navigator screenOptions={stackOptions} initialRouteName="PublicHome">
           <Stack.Screen
             name="PublicHome"
             component={HomeScreen}
@@ -197,13 +279,18 @@ export function RootNavigator() {
             options={{ title: 'Annuaire & Secours' }}
           />
           <Stack.Screen
+            name="VoiceAssistant"
+            component={VoiceAssistantScreen}
+            options={{ title: 'Assistant vocal IA (Démo)' }}
+          />
+          <Stack.Screen
             name="Profile"
             component={ProfileScreen}
-            options={{ title: 'Paramètres serveur' }}
+            options={{ title: 'Paramètres' }}
           />
         </Stack.Navigator>
       ) : user.role === 'coordinator' ? (
-        <Stack.Navigator screenOptions={defaultHeaderOptions}>
+        <Stack.Navigator screenOptions={stackOptions}>
           <Stack.Screen
             name="CoordinatorRoot"
             component={CoordinatorTabs}
@@ -231,7 +318,7 @@ export function RootNavigator() {
           />
         </Stack.Navigator>
       ) : user.role === 'team' ? (
-        <Stack.Navigator screenOptions={defaultHeaderOptions}>
+        <Stack.Navigator screenOptions={stackOptions}>
           <Stack.Screen
             name="TeamRoot"
             component={TeamTabs}
@@ -244,7 +331,7 @@ export function RootNavigator() {
           />
         </Stack.Navigator>
       ) : user.role === 'admin' ? (
-        <Stack.Navigator screenOptions={defaultHeaderOptions}>
+        <Stack.Navigator screenOptions={stackOptions}>
           <Stack.Screen
             name="CoordinatorDashboard"
             component={CoordinatorDashboardScreen}
@@ -257,7 +344,7 @@ export function RootNavigator() {
           />
         </Stack.Navigator>
       ) : (
-        <Stack.Navigator screenOptions={defaultHeaderOptions}>
+        <Stack.Navigator screenOptions={stackOptions}>
           <Stack.Screen
             name="CitizenRoot"
             component={CitizenTabs}
@@ -297,6 +384,11 @@ export function RootNavigator() {
             name="ContactsDirectory"
             component={ContactsDirectoryScreen}
             options={{ title: 'Annuaire & Secours' }}
+          />
+          <Stack.Screen
+            name="VoiceAssistant"
+            component={VoiceAssistantScreen}
+            options={{ title: 'Assistant vocal IA (Démo)' }}
           />
         </Stack.Navigator>
       )}

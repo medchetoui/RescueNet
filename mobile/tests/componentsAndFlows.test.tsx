@@ -96,7 +96,9 @@ describe('Composants critiques et parcours mobile RescueNet', () => {
       </AuthProvider>
     );
 
-    expect(await findByText('Brouillon introuvable.')).toBeTruthy();
+    expect(
+      await findByText('Ce signalement a déjà été transmis ou le brouillon a expiré.')
+    ).toBeTruthy();
   });
 
   it('conserve la même Idempotency-Key lors d’une reprise après coupure réseau', async () => {

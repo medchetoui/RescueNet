@@ -40,11 +40,13 @@ docker compose up --build
 ### Démarrage local (Windows / Linux)
 
 **Backend Django :**
-```bash
+```powershell
 cd backend
 python -m venv .venv
-# Windows : .venv\Scripts\activate
+.\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
+# Option sans PostgreSQL/Redis (test rapide) :
+# $env:DJANGO_USE_SQLITE_FOR_TESTS="True"; $env:CELERY_TASK_ALWAYS_EAGER="True"
 python manage.py migrate
 python manage.py seed_demo
 python manage.py runserver 0.0.0.0:8000

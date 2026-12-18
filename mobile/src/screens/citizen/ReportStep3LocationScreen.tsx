@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Alert, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import * as Location from 'expo-location';
 
@@ -56,11 +56,28 @@ export function ReportStep3LocationScreen({ route, navigation }: Props) {
   const [gpsStatus, setGpsStatus] = useState<string | null>(null);
   const [mapUnavailable, setMapUnavailable] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const mapRef = useRef<{ animateToRegion: (r: typeof DEFAULT_REGION, d?: number) => void } | null>(null);
+
+  const zoomToCoord = (lat: number, lon: number) => {
+    mapRef.current?.animateToRegion(
+      {
+        latitude: lat,
+        longitude: lon,
+        latitudeDelta: 0.005,
+        longitudeDelta: 0.005,
+      },
+      600
+    );
+  };
 
   if (!draft) {
     return (
       <View style={styles.container}>
-        <ErrorState message="Brouillon introuvable." />
+        <ErrorState message="Ce signalement a déjà été transmis ou le brouillon a expiré." />
+        <PrimaryButton
+          title="Retour à l’accueil"
+          onPress={() => navigation.navigate('PublicHome')}
+        />
       </View>
     );
   }
@@ -102,6 +119,7 @@ export function ReportStep3LocationScreen({ route, navigation }: Props) {
               );
               setSource('gps');
               setIsConfirmed(false);
+              zoomToCoord(pos.coords.latitude, pos.coords.longitude);
               setGpsStatus(
                 `Position proposée (précision ± ${
                   pos.coords.accuracy ? Math.round(pos.coords.accuracy) : '?'
@@ -124,6 +142,7 @@ export function ReportStep3LocationScreen({ route, navigation }: Props) {
     setSource('map_manual');
     setAccuracy(null);
     setIsConfirmed(true);
+    zoomToCoord(coord.latitude, coord.longitude);
     setGpsStatus('Point manuel sélectionné et verrouillé.');
   };
 
@@ -184,6 +203,7 @@ export function ReportStep3LocationScreen({ route, navigation }: Props) {
         {!mapUnavailable && RNMaps ? (
           <View style={styles.mapWrap}>
             <RNMaps.default
+              ref={mapRef as never}
               style={styles.map}
               initialRegion={{
                 latitude: latitude ?? DEFAULT_REGION.latitude,

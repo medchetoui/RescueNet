@@ -43,7 +43,8 @@
         {
           "photosPermission": "Permet de joindre facultativement des photographies à un signalement."
         }
-      ]
+      ],
+      "expo-audio"
     ]
   }
 }

@@ -1,24 +1,40 @@
 import React, { useState } from 'react';
-import { Alert, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import {
+  Card,
   EmergencyCallBar,
   ErrorState,
   InputField,
+  PasswordInput,
   PrimaryButton,
   SecondaryButton,
+  StaggeredView,
 } from '../../components';
 import { useAuth } from '../../contexts/AuthContext';
+import { useTheme } from '../../contexts/ThemeContext';
+import { useToast } from '../../contexts/ToastContext';
 import { extractApiErrorMessage } from '../../services/api';
-import { colors, radii, spacing, typography } from '../../theme';
+import { radii, spacing, typography } from '../../theme';
 import { registerSchema } from '../../utils/validation';
 
 type Props = NativeStackScreenProps<any, 'Register'>;
 
 export function RegisterScreen({ navigation }: Props) {
   const { signUp } = useAuth();
+  const { colors } = useTheme();
+  const { showToast } = useToast();
   const [serverError, setServerError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -46,6 +62,7 @@ export function RegisterScreen({ navigation }: Props) {
     setLoading(true);
     try {
       await signUp(values);
+      showToast('Compte citoyen créé avec succès !', 'success');
       if (Platform.OS === 'web') {
         navigation.navigate('Login');
       } else {
@@ -56,121 +73,163 @@ export function RegisterScreen({ navigation }: Props) {
         );
       }
     } catch (err) {
-      setServerError(extractApiErrorMessage(err, 'Impossible de créer le compte.'));
+      const msg = extractApiErrorMessage(err, 'Impossible de créer le compte.');
+      setServerError(msg);
+      showToast(msg, 'error');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <EmergencyCallBar
-        onOpenDirectory={() => navigation.navigate('ContactsDirectory')}
-      />
+    <KeyboardAvoidingView
+      style={[styles.flex, { backgroundColor: colors.background }]}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 88 : 0}
+    >
+      <ScrollView
+        contentContainerStyle={[styles.container, { backgroundColor: colors.background }]}
+        keyboardShouldPersistTaps="handled"
+      >
+        <StaggeredView delay={0}>
+          <EmergencyCallBar
+            onOpenDirectory={() => navigation.navigate('ContactsDirectory')}
+          />
+        </StaggeredView>
 
-      <View style={styles.card}>
-        <Text style={styles.title}>Inscription citoyenne</Text>
-        <Text style={styles.subtitle}>
-          Un compte permet de retrouver votre historique et suivre vos dossiers.
-        </Text>
+        <StaggeredView delay={70}>
+          <Card elevated style={styles.card}>
+            <View style={styles.headerRow}>
+              <View style={[styles.iconBadge, { backgroundColor: colors.navySoft }]}>
+                <Ionicons name="person-add" size={22} color={colors.navy} />
+              </View>
+              <View style={styles.headerText}>
+                <Text style={[styles.title, { color: colors.textPrimary }]}>
+                  Inscription citoyenne
+                </Text>
+                <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
+                  Un compte permet de retrouver votre historique et suivre vos dossiers.
+                </Text>
+              </View>
+            </View>
 
-        {serverError ? <ErrorState message={serverError} /> : null}
+            {serverError ? <ErrorState message={serverError} /> : null}
 
-        <Controller
-          control={control}
-          name="display_name"
-          render={({ field: { onChange, value } }) => (
-            <InputField
-              label="Nom d’usage (facultatif)"
-              value={value}
-              onChangeText={onChange}
-              placeholder="Ex. Salma B."
-              error={errors.display_name?.message}
+            <Controller
+              control={control}
+              name="display_name"
+              render={({ field: { onChange, value } }) => (
+                <InputField
+                  label="Nom d’usage (facultatif)"
+                  value={value}
+                  onChangeText={onChange}
+                  placeholder="Ex. Salma B."
+                  autoComplete="name"
+                  error={errors.display_name?.message}
+                />
+              )}
             />
-          )}
-        />
 
-        <Controller
-          control={control}
-          name="email"
-          render={({ field: { onChange, value } }) => (
-            <InputField
-              label="Courriel *"
-              value={value}
-              onChangeText={onChange}
-              autoCapitalize="none"
-              keyboardType="email-address"
-              placeholder="prenom.nom@exemple.ma"
-              error={errors.email?.message}
+            <Controller
+              control={control}
+              name="email"
+              render={({ field: { onChange, value } }) => (
+                <InputField
+                  label="Courriel *"
+                  value={value}
+                  onChangeText={onChange}
+                  autoCapitalize="none"
+                  autoComplete="email"
+                  keyboardType="email-address"
+                  placeholder="prenom.nom@exemple.ma"
+                  error={errors.email?.message}
+                />
+              )}
             />
-          )}
-        />
 
-        <Controller
-          control={control}
-          name="password"
-          render={({ field: { onChange, value } }) => (
-            <InputField
-              label="Mot de passe (8 caractères minimum) *"
-              value={value}
-              onChangeText={onChange}
-              secureTextEntry
-              error={errors.password?.message}
+            <Controller
+              control={control}
+              name="password"
+              render={({ field: { onChange, value } }) => (
+                <PasswordInput
+                  label="Mot de passe (8 car. min.) *"
+                  value={value}
+                  onChangeText={onChange}
+                  showStrengthMeter
+                  autoComplete="new-password"
+                  textContentType="newPassword"
+                  error={errors.password?.message}
+                />
+              )}
             />
-          )}
-        />
 
-        <Controller
-          control={control}
-          name="password_confirm"
-          render={({ field: { onChange, value } }) => (
-            <InputField
-              label="Confirmation du mot de passe *"
-              value={value}
-              onChangeText={onChange}
-              secureTextEntry
-              error={errors.password_confirm?.message}
+            <Controller
+              control={control}
+              name="password_confirm"
+              render={({ field: { onChange, value } }) => (
+                <PasswordInput
+                  label="Confirmer le mot de passe *"
+                  value={value}
+                  onChangeText={onChange}
+                  autoComplete="new-password"
+                  textContentType="newPassword"
+                  error={errors.password_confirm?.message}
+                />
+              )}
             />
-          )}
-        />
 
-        <PrimaryButton
-          title="Créer mon compte"
-          onPress={handleSubmit(onSubmit)}
-          loading={loading}
-        />
+            <PrimaryButton
+              title="Créer mon compte"
+              onPress={handleSubmit(onSubmit)}
+              loading={loading}
+              icon={<Ionicons name="checkmark-circle-outline" size={18} color="#FFFFFF" />}
+            />
 
-        <SecondaryButton
-          title="Déjà inscrit ? Se connecter"
-          onPress={() => navigation.navigate('Login')}
-          style={styles.backBtn}
-        />
-      </View>
-    </ScrollView>
+            <SecondaryButton
+              title="Déjà inscrit ? Se connecter"
+              onPress={() => navigation.navigate('Login')}
+              style={styles.backBtn}
+            />
+          </Card>
+        </StaggeredView>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
+  flex: {
+    flex: 1,
+  },
   container: {
     padding: spacing.lg,
-    backgroundColor: colors.background,
     flexGrow: 1,
   },
   card: {
-    backgroundColor: colors.surface,
-    borderRadius: radii.lg,
-    padding: spacing.lg,
-    borderWidth: 1,
-    borderColor: colors.borderLight,
+    marginTop: spacing.xs,
+  },
+  headerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    marginBottom: spacing.lg,
+  },
+  iconBadge: {
+    width: 48,
+    height: 48,
+    borderRadius: radii.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headerText: {
+    flex: 1,
   },
   title: {
     ...typography.title,
-    color: colors.navy,
   },
   subtitle: {
     ...typography.caption,
-    marginTop: spacing.xs,
-    marginBottom: spacing.lg,
+    marginTop: 2,
   },
   backBtn: {
     marginTop: spacing.md,
