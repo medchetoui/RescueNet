@@ -32,6 +32,7 @@ git checkout -b <nom-de-la-branche>
 
 **Fichiers concernés** : `mobile/src/screens/citizen/`, `mobile/src/screens/shared/`, `mobile/src/components/`.
 
+- [ ] **UI-00** : **Minimalist Emergency UI Pass** — réduire le texte (5–8 mots max par écran), utiliser des icônes/badges au lieu de longues phrases, cacher les détails techniques derrière une icône `ⓘ`, et épurer `HomeScreen.tsx` (2–3 actions principales).
 - [ ] **UI-01** : Étendre le **Dark / Light Mode** (`useTheme()`) et les composants `Card`, `StaggeredView`, `InputField` aux écrans restants :
   - `ReportStep1CapacityCategoryScreen.tsx`
   - `ReportStep2DetailsScreen.tsx`
@@ -41,7 +42,6 @@ git checkout -b <nom-de-la-branche>
 - [ ] **UI-02** : Remplacer les anciens loaders simples par `SkeletonCard` et soigner les `EmptyState` / `ErrorState`.
 - [ ] **UI-03** : Ajouter un écran **Aide / FAQ** simple expliquant le rôle prototype de RescueNet, le suivi invité et les numéros d’urgence.
 - [ ] **UI-04** : Vérifier l’affichage sur **iOS, Android et Web** (clavier, marges, contrastes en mode sombre).
-- [ ] **UI-05 (Minimalist Emergency UI)** : Alléger la lecture sur `HomeScreen.tsx`, `ReportStep1` et `ReportStep2` : max 5–8 mots par bloc, icônes/badges clairs, masquer les textes d’aide longs derrière une icône `ⓘ`, supprimer les boutons redondants déjà présents dans la Tab Bar.
 
 **Critère de fin** : Navigation cohérente en mode clair et sombre sur tout le parcours citoyen/invité + `npm run typecheck` OK.
 
