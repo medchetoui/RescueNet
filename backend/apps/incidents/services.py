@@ -430,8 +430,7 @@ def transition_incident(
                 raise ConflictError("Un dossier ne peut pas être rattaché à lui-même.")
             if incident.interventions.filter(
                 status__in=[
-                    Intervention.STATUS_ASSIGNED,
-                    Intervention.STATUS_IN_PROGRESS,
+                    *Intervention.ASSIGNED_STATUSES,
                     Intervention.STATUS_COMPLETED,
                 ]
             ).exists():

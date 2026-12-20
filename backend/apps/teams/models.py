@@ -3,6 +3,16 @@ from django.db import models
 
 
 class RescueTeam(models.Model):
+    TEAM_TYPE_AMBULANCE = "ambulance"
+    TEAM_TYPE_FIRE = "fire"
+    TEAM_TYPE_RESCUE = "rescue"
+
+    TEAM_TYPE_CHOICES = [
+        (TEAM_TYPE_AMBULANCE, "Ambulance"),
+        (TEAM_TYPE_FIRE, "Incendie"),
+        (TEAM_TYPE_RESCUE, "Secours"),
+    ]
+
     STATUS_AVAILABLE = "available"
     STATUS_BUSY = "busy"
     STATUS_UNAVAILABLE = "unavailable"
@@ -16,6 +26,11 @@ class RescueTeam(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     code = models.CharField(max_length=32, unique=True)
     name = models.CharField(max_length=120)
+    team_type = models.CharField(
+        max_length=16,
+        choices=TEAM_TYPE_CHOICES,
+        default=TEAM_TYPE_RESCUE,
+    )
     zone = models.ForeignKey(
         "accounts.Zone",
         null=True,

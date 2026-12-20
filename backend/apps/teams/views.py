@@ -18,4 +18,6 @@ class TeamListView(APIView):
             qs = qs.filter(Q(zone_id=user.zone_id) | Q(zone__isnull=True))
         if request.query_params.get("status"):
             qs = qs.filter(internal_status=request.query_params["status"])
+        if request.query_params.get("team_type"):
+            qs = qs.filter(team_type=request.query_params["team_type"])
         return Response(RescueTeamSerializer(qs, many=True).data)

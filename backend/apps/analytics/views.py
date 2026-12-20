@@ -122,7 +122,7 @@ class StatsDashboardView(APIView):
 
         missions_qs = Intervention.objects.filter(incident__in=primary_qs)
         assigned_missions_count = missions_qs.filter(
-            status__in=[Intervention.STATUS_ASSIGNED, Intervention.STATUS_IN_PROGRESS]
+            status__in=Intervention.ASSIGNED_STATUSES
         ).count()
 
         accepted_missions = missions_qs.filter(

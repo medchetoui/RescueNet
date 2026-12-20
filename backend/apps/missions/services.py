@@ -11,6 +11,23 @@ from apps.notifications.models import Notification
 from apps.teams.models import RescueTeam
 
 
+def _notify_coordinators_of_completion(incident: Incident) -> None:
+    coord_qs = User.objects.filter(
+        role__code=Role.COORDINATOR, is_active=True, is_suspended=False
+    )
+    loc = getattr(incident, "location", None)
+    if loc and loc.zone_id:
+        coord_qs = coord_qs.filter(zone_id=loc.zone_id)
+    for coord in coord_qs:
+        Notification.objects.create(
+            recipient=coord,
+            incident=incident,
+            event_type="mission_completed",
+            title=f"Intervention terminée ({incident.reference})",
+            message=f"L'intervention sur le dossier {incident.reference} attend votre contrôle de clôture.",
+        )
+
+
 def assign_mission_atomic(
     *,
     mission_id,
@@ -220,10 +237,7 @@ def record_mission_event_atomic(
             )
 
         elif event_type == MissionEvent.TYPE_OBSERVATION:
-            if mission.status not in (
-                Intervention.STATUS_ASSIGNED,
-                Intervention.STATUS_IN_PROGRESS,
-            ):
+            if mission.status not in Intervention.ASSIGNED_STATUSES:
                 raise ConflictError(
                     "Les observations ne sont possibles que sur une mission active."
                 )
@@ -288,21 +302,7 @@ def record_mission_event_atomic(
                 reason=reason or note or "Fin d'intervention confirmée",
             )
 
-            # Notifier les coordinateurs de la zone
-            coord_qs = User.objects.filter(
-                role__code=Role.COORDINATOR, is_active=True, is_suspended=False
-            )
-            loc = getattr(incident, "location", None)
-            if loc and loc.zone_id:
-                coord_qs = coord_qs.filter(zone_id=loc.zone_id)
-            for coord in coord_qs:
-                Notification.objects.create(
-                    recipient=coord,
-                    incident=incident,
-                    event_type="mission_completed",
-                    title=f"Intervention terminée ({incident.reference})",
-                    message=f"L'intervention sur le dossier {incident.reference} attend votre contrôle de clôture.",
-                )
+            _notify_coordinators_of_completion(incident)
         else:
             raise ValueError("Type d'événement de mission non pris en charge.")
 
@@ -314,5 +314,144 @@ def record_mission_event_atomic(
             actor=actor,
             request=request,
             details={"source": source, "version": mission.version},
+        )
+        return mission
+
+
+def update_mission_status_atomic(
+    *,
+    mission_id,
+    target_status: str,
+    expected_version: int,
+    actor,
+    note: str = "",
+    reason: str = "",
+    request=None,
+) -> Intervention:
+    """Advance a mission by one dispatch step and record its timestamped event."""
+    note = (note or "").strip()
+    reason = (reason or "").strip()
+    is_coordinator = actor.role_code == Role.COORDINATOR
+
+    if target_status not in Intervention.NEXT_STATUS.values():
+        raise ValueError("Statut d’intervention non pris en charge.")
+    if is_coordinator and target_status in (
+        Intervention.STATUS_ACCEPTED,
+        Intervention.STATUS_COMPLETED,
+    ) and not reason:
+        raise ValueError(
+            "Une justification est obligatoire lorsqu'un coordinateur consigne cette étape."
+        )
+
+    default_notes = {
+        Intervention.STATUS_ACCEPTED: "Prise en charge acceptée.",
+        Intervention.STATUS_EN_ROUTE: "Équipe en route.",
+        Intervention.STATUS_ON_SCENE: "Équipe arrivée sur place.",
+        Intervention.STATUS_TRANSPORTING: "Transport vers l’hôpital en cours.",
+        Intervention.STATUS_COMPLETED: "Intervention terminée.",
+    }
+
+    with transaction.atomic():
+        mission = (
+            Intervention.objects.select_for_update()
+            .select_related("incident", "team")
+            .filter(id=mission_id)
+            .first()
+        )
+        if not mission:
+            raise ValueError("Mission introuvable.")
+        if mission.version != expected_version:
+            raise ConflictError(
+                "La mission a été modifiée entre-temps. Veuillez recharger."
+            )
+
+        expected_next_status = Intervention.NEXT_STATUS.get(mission.status)
+        if target_status != expected_next_status:
+            raise ConflictError(
+                f"Transition de mission non autorisée de « {mission.status} » vers « {target_status} »."
+            )
+        if not mission.team_id:
+            raise ConflictError("Une mission doit être affectée à une équipe avant son suivi.")
+
+        team = None
+        if target_status == Intervention.STATUS_COMPLETED:
+            team = RescueTeam.objects.select_for_update().filter(id=mission.team_id).first()
+
+        incident = Incident.objects.select_for_update().get(id=mission.incident_id)
+        now = timezone.now()
+        previous_incident_status = incident.status
+        actor_label = actor.display_name or actor.email
+        source = (
+            MissionEvent.SOURCE_COORDINATOR
+            if is_coordinator
+            else MissionEvent.SOURCE_TEAM
+        )
+        event_note = note or reason or default_notes[target_status]
+        previous_mission_status = mission.status
+
+        mission.status = target_status
+        mission.version += 1
+        if target_status == Intervention.STATUS_ACCEPTED:
+            mission.accepted_at = now
+        elif target_status == Intervention.STATUS_COMPLETED:
+            mission.completed_at = now
+            if note:
+                mission.final_observations = note
+        mission.save()
+
+        if target_status == Intervention.STATUS_ACCEPTED:
+            incident.status = Incident.STATUS_INTERVENTION_EN_COURS
+            incident.mission_accepted_at = now
+            incident.version += 1
+            incident.save()
+            IncidentHistory.objects.create(
+                incident=incident,
+                actor=actor,
+                actor_label=actor_label,
+                action="transition_intervention_en_cours",
+                previous_values={"status": previous_incident_status},
+                new_values={"status": incident.status, "source": source},
+                reason=reason or event_note,
+            )
+        elif target_status == Intervention.STATUS_COMPLETED:
+            if team:
+                team.internal_status = RescueTeam.STATUS_AVAILABLE
+                team.save(update_fields=["internal_status", "updated_at"])
+
+            incident.status = Incident.STATUS_INTERVENTION_TERMINEE
+            incident.intervention_completed_at = now
+            incident.version += 1
+            incident.save()
+            IncidentHistory.objects.create(
+                incident=incident,
+                actor=actor,
+                actor_label=actor_label,
+                action="transition_intervention_terminee",
+                previous_values={"status": previous_incident_status},
+                new_values={"status": incident.status, "source": source},
+                reason=reason or event_note,
+            )
+            _notify_coordinators_of_completion(incident)
+
+        MissionEvent.objects.create(
+            intervention=mission,
+            author=actor,
+            event_type=target_status,
+            note=event_note,
+            source=source,
+        )
+        log_audit_event(
+            action="mission_status_changed",
+            target_type="Intervention",
+            target_id=str(mission.id),
+            result=AuditLog.RESULT_SUCCESS,
+            actor=actor,
+            request=request,
+            details={
+                "from_status": previous_mission_status,
+                "to_status": target_status,
+                "source": source,
+                "version": mission.version,
+            },
         )
         return mission

@@ -12,6 +12,7 @@ class RescueTeamSerializer(serializers.ModelSerializer):
             "id",
             "code",
             "name",
+            "team_type",
             "zone_id",
             "zone_name",
             "internal_status",

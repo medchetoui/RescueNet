@@ -1,17 +1,19 @@
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { IncidentSummary } from '../models/types';
+import { IncidentSummary, RescueTeamType } from '../models/types';
 import { colors, radii, shadows, spacing, typography } from '../theme';
 import { formatCasablancaDate } from '../utils/constants';
 import { StatusBadge } from './StatusBadge';
+import { TeamTypeBadge } from './TeamTypeBadge';
 
 interface Props {
   incident: IncidentSummary;
   onPress: () => void;
+  teamType?: RescueTeamType;
 }
 
-export function IncidentCard({ incident, onPress }: Props) {
+export function IncidentCard({ incident, onPress, teamType }: Props) {
   const locText =
     incident.location?.landmark ||
     incident.location?.zone_name ||
@@ -29,6 +31,12 @@ export function IncidentCard({ incident, onPress }: Props) {
       </View>
 
       <Text style={styles.category}>{incident.effective_type_label}</Text>
+      {teamType ? (
+        <View style={styles.teamTypeRow}>
+          <Text style={styles.teamTypeLabel}>Équipe affectée</Text>
+          <TeamTypeBadge teamType={teamType} />
+        </View>
+      ) : null}
 
       <View style={styles.metaRow}>
         <Ionicons name="location-outline" size={14} color={colors.textSecondary} />
@@ -75,6 +83,16 @@ const styles = StyleSheet.create({
   category: {
     ...typography.subtitle,
     marginTop: spacing.xs,
+  },
+  teamTypeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    marginTop: spacing.sm,
+  },
+  teamTypeLabel: {
+    fontSize: 12,
+    color: colors.textSecondary,
   },
   metaRow: {
     flexDirection: 'row',

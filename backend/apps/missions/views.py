@@ -10,8 +10,22 @@ from apps.missions.serializers import (
     MissionAssignSerializer,
     MissionEventCreateSerializer,
     MissionSerializer,
+    MissionStatusUpdateSerializer,
 )
-from apps.missions.services import assign_mission_atomic, record_mission_event_atomic
+from apps.missions.services import (
+    assign_mission_atomic,
+    record_mission_event_atomic,
+    update_mission_status_atomic,
+)
+
+
+def _can_update_mission(user, mission):
+    if user.role_code == Role.TEAM_MEMBER and user.team_id:
+        return mission.team_id == user.team_id
+    if user.role_code == Role.COORDINATOR:
+        loc = getattr(mission.incident, "location", None)
+        return not (user.zone_id and loc and loc.zone_id and loc.zone_id != user.zone_id)
+    return False
 
 
 class MissionListView(APIView):
@@ -149,14 +163,7 @@ class MissionEventsView(APIView):
             )
 
         user = request.user
-        allowed = False
-        if user.role_code == Role.TEAM_MEMBER and user.team_id:
-            allowed = mission_check.team_id == user.team_id
-        elif user.role_code == Role.COORDINATOR:
-            loc = getattr(mission_check.incident, "location", None)
-            allowed = not (user.zone_id and loc and loc.zone_id and loc.zone_id != user.zone_id)
-
-        if not allowed:
+        if not _can_update_mission(user, mission_check):
             return Response(
                 {"error": {"code": "forbidden", "message": "Non autorisé à agir sur cette mission."}},
                 status=status.HTTP_403_FORBIDDEN,
@@ -174,6 +181,49 @@ class MissionEventsView(APIView):
                 actor=user,
                 note=d.get("note", ""),
                 reason=d.get("reason", ""),
+                request=request,
+            )
+        except ValueError as exc:
+            return Response(
+                {"error": {"code": "validation_error", "message": str(exc)}},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        return Response(MissionSerializer(mission).data)
+
+
+class MissionStatusView(APIView):
+    permission_classes = [IsActiveAccount]
+
+    def post(self, request, pk):
+        mission_check = Intervention.objects.select_related(
+            "incident__location"
+        ).filter(id=pk).first()
+        if not mission_check:
+            return Response(
+                {"error": {"code": "not_found", "message": "Mission introuvable."}},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        user = request.user
+        if not _can_update_mission(user, mission_check):
+            return Response(
+                {"error": {"code": "forbidden", "message": "Non autorisé à agir sur cette mission."}},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        serializer = MissionStatusUpdateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+
+        try:
+            mission = update_mission_status_atomic(
+                mission_id=pk,
+                target_status=data["status"],
+                expected_version=data["version"],
+                actor=user,
+                note=data.get("note", ""),
+                reason=data.get("reason", ""),
                 request=request,
             )
         except ValueError as exc:

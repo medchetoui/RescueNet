@@ -100,26 +100,38 @@ class Command(BaseCommand):
             code="TEAM-ALPHA",
             defaults={
                 "name": "Équipe Alpha (Démo)",
+                "team_type": RescueTeam.TEAM_TYPE_AMBULANCE,
                 "zone": zone_anfa,
                 "internal_status": RescueTeam.STATUS_AVAILABLE,
             },
         )
+        if team_alpha.team_type != RescueTeam.TEAM_TYPE_AMBULANCE:
+            team_alpha.team_type = RescueTeam.TEAM_TYPE_AMBULANCE
+            team_alpha.save(update_fields=["team_type", "updated_at"])
         team_beta, _ = RescueTeam.objects.get_or_create(
             code="TEAM-BETA",
             defaults={
                 "name": "Équipe Bêta (Démo)",
+                "team_type": RescueTeam.TEAM_TYPE_FIRE,
                 "zone": zone_anfa,
                 "internal_status": RescueTeam.STATUS_AVAILABLE,
             },
         )
+        if team_beta.team_type != RescueTeam.TEAM_TYPE_FIRE:
+            team_beta.team_type = RescueTeam.TEAM_TYPE_FIRE
+            team_beta.save(update_fields=["team_type", "updated_at"])
         team_gamma, _ = RescueTeam.objects.get_or_create(
             code="TEAM-GAMMA",
             defaults={
                 "name": "Équipe Gamma (Démo)",
+                "team_type": RescueTeam.TEAM_TYPE_RESCUE,
                 "zone": zone_maarif,
                 "internal_status": RescueTeam.STATUS_AVAILABLE,
             },
         )
+        if team_gamma.team_type != RescueTeam.TEAM_TYPE_RESCUE:
+            team_gamma.team_type = RescueTeam.TEAM_TYPE_RESCUE
+            team_gamma.save(update_fields=["team_type", "updated_at"])
 
         # Comptes de démonstration fictifs (uniquement pour dev/soutenance)
         demo_pw = "RescueDemo2026!"
