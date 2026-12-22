@@ -79,7 +79,7 @@ export function GuestTrackingScreen() {
             Saisissez la référence et la preuve secrète.
           </Text>
 
-          {error ? <ErrorState message={error} /> : null}
+          {error ? <ErrorState message={error} onRetry={() => handleTrack()} /> : null}
 
           <InputField
             label="Référence"

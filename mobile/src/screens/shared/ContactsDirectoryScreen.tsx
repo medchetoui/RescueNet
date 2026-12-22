@@ -4,7 +4,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import {
   EmptyState,
   ErrorState,
-  LoadingState,
+  SkeletonCard,
   PrimaryButton,
   SecondaryButton,
 } from '../../components';
@@ -79,10 +79,10 @@ export function ContactsDirectoryScreen({ route }: Props) {
         />
       </View>
 
-      {loading ? <LoadingState /> : null}
+      {loading ? <SkeletonCard /> : null}
       {error ? <ErrorState message={error} onRetry={load} /> : null}
       {!loading && !error && contacts.length === 0 ? (
-        <EmptyState title="Aucun contact configuré" />
+        <EmptyState onRetry={() => load()} title="Aucun contact configuré" />
       ) : null}
 
       {contacts.map((c) => {

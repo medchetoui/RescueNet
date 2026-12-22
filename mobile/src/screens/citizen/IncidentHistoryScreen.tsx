@@ -7,7 +7,7 @@ import {
   EmptyState,
   ErrorState,
   IncidentCard,
-  LoadingState,
+  SkeletonCard,
   SecondaryButton,
 } from '../../components';
 import { useDrafts } from '../../contexts/DraftsContext';
@@ -105,12 +105,11 @@ export function IncidentHistoryScreen({ navigation }: Props) {
         </StaggeredView>
       ) : null}
 
-      {loading ? <LoadingState /> : null}
+      {loading && incidents.length === 0 ? <SkeletonCard /> : null}
       {error ? <ErrorState message={error} onRetry={() => load()} /> : null}
       {!loading && !error && incidents.length === 0 ? (
-        <EmptyState
+        <EmptyState onRetry={() => load()}
           title="Aucun signalement reçu"
-          subtitle="Vos signalements confirmés par le serveur apparaîtront ici."
         />
       ) : null}
 

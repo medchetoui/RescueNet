@@ -7,7 +7,7 @@ import {
   EmergencyCallBar,
   ErrorState,
   IncidentTimeline,
-  LoadingState,
+  SkeletonCard,
   PrimaryButton,
   SecondaryButton,
   StatusBadge,
@@ -61,7 +61,7 @@ export function IncidentDetailScreen({ route, navigation }: Props) {
         }
       />
 
-      {loading && !incident ? <LoadingState /> : null}
+      {loading && !incident ? <SkeletonCard /> : null}
       {error ? <ErrorState message={error} onRetry={load} /> : null}
 
       {incident ? (
