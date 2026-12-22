@@ -141,6 +141,14 @@ export function HomeScreen({ navigation }: Props) {
       )}
 
       <StaggeredView delay={260}>
+        <TouchableOpacity
+          accessibilityRole="link"
+          onPress={() => navigation.navigate('HelpFaq')}
+          style={styles.help}
+        >
+          <Ionicons name="help-circle-outline" size={20} color={colors.textPrimary} />
+          <Text style={[styles.link, { color: colors.textPrimary }]}>Aide et FAQ</Text>
+        </TouchableOpacity>
         <Text style={[styles.disclaimer, { color: colors.textMuted }]}>
           {PROTOTYPE_DISCLAIMER}
         </Text>
@@ -184,6 +192,7 @@ const styles = StyleSheet.create({
   draftDate: { fontSize: 11 },
   link: { paddingVertical: 12, fontWeight: '600' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-evenly', gap: spacing.sm, marginBottom: spacing.lg },
+  help: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs },
   disclaimer: {
     ...typography.caption,
     textAlign: 'center',

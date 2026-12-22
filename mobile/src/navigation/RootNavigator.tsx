@@ -29,6 +29,7 @@ import { CoordinatorIncidentsScreen } from '../screens/coordinator/CoordinatorIn
 import { ContactsDirectoryScreen } from '../screens/shared/ContactsDirectoryScreen';
 import { ManualShareScreen } from '../screens/shared/ManualShareScreen';
 import { NotificationsScreen } from '../screens/shared/NotificationsScreen';
+import { HelpFaqScreen } from '../screens/shared/HelpFaqScreen';
 import { VoiceAssistantScreen } from '../screens/shared/VoiceAssistantScreen';
 import { TeamDashboardScreen } from '../screens/team/TeamDashboardScreen';
 import { TeamMissionDetailScreen } from '../screens/team/TeamMissionDetailScreen';
@@ -278,6 +279,7 @@ export function RootNavigator() {
             component={ContactsDirectoryScreen}
             options={{ title: 'Annuaire & Secours' }}
           />
+          <Stack.Screen name="HelpFaq" component={HelpFaqScreen} options={{ title: 'Aide et FAQ' }} />
           <Stack.Screen
             name="VoiceAssistant"
             component={VoiceAssistantScreen}
@@ -385,6 +387,7 @@ export function RootNavigator() {
             component={ContactsDirectoryScreen}
             options={{ title: 'Annuaire & Secours' }}
           />
+          <Stack.Screen name="HelpFaq" component={HelpFaqScreen} options={{ title: 'Aide et FAQ' }} />
           <Stack.Screen
             name="VoiceAssistant"
             component={VoiceAssistantScreen}
