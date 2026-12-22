@@ -24,7 +24,7 @@ export function SecondaryButton({
   const scale = useRef(new Animated.Value(1)).current;
 
   const borderColor = tone === 'danger' ? colors.danger : colors.border;
-  const textColor = tone === 'danger' ? colors.danger : colors.navy;
+  const textColor = tone === 'danger' ? colors.dangerDark : colors.textPrimary;
 
   const pressIn = () => {
     if (reducedMotion || disabled) return;

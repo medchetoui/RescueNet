@@ -69,7 +69,11 @@ export function GuestTrackingScreen() {
   };
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <ScrollView
+      automaticallyAdjustKeyboardInsets
+      keyboardShouldPersistTaps="handled"
+      contentContainerStyle={styles.container}
+    >
       <EmergencyCallBar />
 
       <StaggeredView delay={60}>
@@ -160,7 +164,7 @@ export function GuestTrackingScreen() {
 
 const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   container: { padding: spacing.lg, backgroundColor: colors.background, gap: spacing.md },
-  title: { ...typography.title, color: colors.navy },
+  title: { ...typography.title, color: colors.textPrimary },
   subtitle: { ...typography.subtitle, color: colors.textPrimary, marginBottom: spacing.sm },
   caption: { ...typography.caption, color: colors.textSecondary, marginTop: 4, marginBottom: spacing.md },
   resultCard: {
@@ -171,7 +175,7 @@ const makeStyles = (colors: ThemeColors) => StyleSheet.create({
     borderColor: colors.navy,
   },
   topRow: { flexWrap: 'wrap', gap: spacing.sm, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  ref: { fontSize: 16, fontWeight: '800', color: colors.navy },
+  ref: { fontSize: 16, fontWeight: '800', color: colors.textPrimary },
   cat: { ...typography.subtitle, color: colors.textPrimary, marginTop: spacing.xs },
   meta: { ...typography.caption, color: colors.textSecondary, marginTop: 2 },
   timelineHeader: { color: colors.textPrimary, fontWeight: '700', marginTop: spacing.md, marginBottom: 4 },
@@ -184,6 +188,6 @@ const makeStyles = (colors: ThemeColors) => StyleSheet.create({
     borderTopColor: colors.borderLight,
     gap: spacing.sm,
   },
-  proofRef: { fontWeight: '700', color: colors.navy },
+  proofRef: { fontWeight: '700', color: colors.textPrimary },
   proofMeta: { fontSize: 12, color: colors.textSecondary },
 });

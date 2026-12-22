@@ -129,7 +129,7 @@ export function IncidentDetailScreen({ route, navigation }: Props) {
 const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   container: { padding: spacing.lg, backgroundColor: colors.background, flexGrow: 1 },
   topRow: { flexWrap: 'wrap', gap: spacing.sm, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  ref: { fontSize: 16, fontWeight: '800', color: colors.navy },
+  ref: { fontSize: 16, fontWeight: '800', color: colors.textPrimary },
   cat: { ...typography.title, color: colors.textPrimary, marginTop: spacing.xs },
   meta: { ...typography.caption, color: colors.textSecondary, marginTop: 2 },
   block: {

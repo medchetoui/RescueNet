@@ -30,6 +30,7 @@ export interface ThemeColors {
   textSecondary: string;
   textMuted: string;
   textOnDark: string;
+  textOnAction: string;
 
   skeletonBase: string;
   skeletonHighlight: string;
@@ -69,6 +70,7 @@ export const lightColors: ThemeColors = {
   textSecondary: '#475569',
   textMuted: '#64748B',
   textOnDark: '#FFFFFF',
+  textOnAction: '#FFFFFF',
 
   skeletonBase: '#E2E8F0',
   skeletonHighlight: '#F1F5F9',
@@ -107,6 +109,7 @@ export const darkColors: ThemeColors = {
   textPrimary: '#F8FAFC',
   textSecondary: '#CBD5E1',
   textMuted: '#94A3B8',
+  textOnAction: '#090F1A',
   textOnDark: '#FFFFFF',
 
   skeletonBase: '#1E293B',

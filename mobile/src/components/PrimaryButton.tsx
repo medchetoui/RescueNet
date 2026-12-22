@@ -85,11 +85,11 @@ export function PrimaryButton({
         ]}
       >
         {loading ? (
-          <ActivityIndicator color={colors.textOnDark} />
+          <ActivityIndicator color={colors.textOnAction} />
         ) : (
           <View style={styles.content}>
             {icon}
-            <Text style={[styles.text, { color: colors.textOnDark }]}>{title}</Text>
+            <Text style={[styles.text, { color: colors.textOnAction }]}>{title}</Text>
           </View>
         )}
       </Pressable>
@@ -113,6 +113,7 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   text: {
+    flexShrink: 1,
     fontSize: 15.5,
     fontWeight: '700',
     letterSpacing: 0.1,

@@ -149,7 +149,11 @@ export function ReportStep2DetailsScreen({ route, navigation }: Props) {
   };
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <ScrollView
+      automaticallyAdjustKeyboardInsets
+      keyboardShouldPersistTaps="handled"
+      contentContainerStyle={styles.container}
+    >
       <EmergencyCallBar
         highlightUrgent={urgentHighlight}
         onOpenDirectory={() => navigation.navigate('ContactsDirectory')}
@@ -164,20 +168,20 @@ export function ReportStep2DetailsScreen({ route, navigation }: Props) {
 
         <InputField
           label="Faits observés"
-        helperText={`Facultatif · ${description.length}/2000`}
+          helperText={`Facultatif · ${description.length}/2000`}
           value={description}
           onChangeText={(t) => setDescription(t.slice(0, 2000))}
           multiline
-          placeholder="Décrivez ce que vous observez. Facultatif."
+          placeholder="Décrivez les faits."
         />
 
         <InputField
           label="Précisions"
-        helperText={`Facultatif · ${additionalInfo.length}/500`}
+          helperText={`Facultatif · ${additionalInfo.length}/500`}
           value={additionalInfo}
           onChangeText={(t) => setAdditionalInfo(t.slice(0, 500))}
           multiline
-          placeholder="Accès, sens de circulation, véhicule impliqué... Facultatif."
+          placeholder="Accès, véhicule, direction…"
         />
 
         <InputField
@@ -221,7 +225,7 @@ export function ReportStep2DetailsScreen({ route, navigation }: Props) {
                   onPress={() => handleRemovePhoto(p.uploadKey)}
                   style={styles.removeBadge}
                 >
-                  <Ionicons name="close" size={14} color={colors.textOnDark} />
+                  <Ionicons name="close" size={14} color={colors.textOnAction} />
                 </TouchableOpacity>
               </View>
             ))}
@@ -251,7 +255,7 @@ const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   photoSection: { marginTop: spacing.sm, marginBottom: spacing.md },
   photoTitle: { ...typography.label },
   photoHint: { ...typography.caption, color: colors.textSecondary, marginTop: 2, marginBottom: spacing.sm },
-  photoGrid: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.sm },
+  photoGrid: { flexWrap: 'wrap', flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.sm },
   thumbWrap: { position: 'relative' },
   thumb: { width: 84, height: 84, borderRadius: radii.sm, backgroundColor: colors.borderLight },
   removeBadge: {

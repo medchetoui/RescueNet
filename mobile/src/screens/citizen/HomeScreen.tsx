@@ -57,7 +57,7 @@ export function HomeScreen({ navigation }: Props) {
             testID="start-report-button"
             title={isAuthenticated ? 'Signaler un incident' : 'Signaler sans compte'}
             variant="danger"
-            icon={<Ionicons name="alert-circle-outline" size={19} color={colors.textOnDark} />}
+            icon={<Ionicons name="alert-circle-outline" size={19} color={colors.textOnAction} />}
             onPress={() => navigation.navigate('ReportStep1')}
           />
           <SecondaryButton
@@ -149,7 +149,7 @@ export function HomeScreen({ navigation }: Props) {
           <Ionicons name="help-circle-outline" size={20} color={colors.textPrimary} />
           <Text style={[styles.link, { color: colors.textPrimary }]}>Aide et FAQ</Text>
         </TouchableOpacity>
-        <Text style={[styles.disclaimer, { color: colors.textMuted }]}>
+        <Text style={[styles.disclaimer, { color: colors.textSecondary }]}>
           {PROTOTYPE_DISCLAIMER}
         </Text>
       </StaggeredView>
@@ -184,6 +184,7 @@ const styles = StyleSheet.create({
   draftRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    minHeight: 44,
     paddingVertical: spacing.sm,
     borderTopWidth: 1,
   },

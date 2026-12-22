@@ -106,7 +106,7 @@ const makeStyles = (colors: ThemeColors) => StyleSheet.create({
     color: colors.textPrimary,
   },
   optionLabelSelected: {
-    color: colors.textPrimary,
+    fontWeight: '800',
   },
   optionDesc: {
     fontSize: 13,

@@ -48,7 +48,7 @@ export function EmergencyCallBar({
           onPress={handleOpenDialer}
           style={styles.callBtn}
         >
-          <Ionicons name="call-outline" size={16} color={colors.textOnDark} />
+          <Ionicons name="call-outline" size={16} color={colors.textOnAction} />
           <Text style={styles.callBtnText}>Appeler</Text>
         </TouchableOpacity>
         {onOpenDirectory ? (
@@ -109,17 +109,19 @@ const makeStyles = (colors: ThemeColors) => StyleSheet.create({
     gap: spacing.xs,
     backgroundColor: colors.danger,
     paddingHorizontal: spacing.md,
+    minHeight: 44,
     paddingVertical: spacing.sm,
     borderRadius: radii.sm,
   },
   callBtnText: {
-    color: colors.textOnDark,
+    color: colors.textOnAction,
     fontWeight: '700',
     fontSize: 14,
   },
   dirBtn: {
     justifyContent: 'center',
     paddingHorizontal: spacing.md,
+    minHeight: 44,
     paddingVertical: spacing.sm,
     borderRadius: radii.sm,
     borderWidth: 1,
