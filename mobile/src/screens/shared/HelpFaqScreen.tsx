@@ -1,14 +1,19 @@
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity } from 'react-native';
+import { Linking, ScrollView, StyleSheet, Text, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Card, EmergencyCallBar, StaggeredView } from '../../components';
+import { Card, EmergencyCallBar, SecondaryButton, StaggeredView } from '../../components';
 import { useTheme } from '../../contexts/ThemeContext';
 import { spacing, typography } from '../../theme';
 
 const questions = [
   {
     title: 'Que faire en urgence réelle ?',
-    answer: 'Appelez directement les secours. « Appeler » ouvre le téléphone sans numéro prérempli. Composez le numéro local des secours.',
+    answer: 'Au Maroc, appelez directement les secours.',
+    contacts: [
+      { service: 'Police (en ville)', number: '19' },
+      { service: 'Gendarmerie Royale (zone rurale)', number: '177' },
+      { service: 'Protection civile', number: '15' },
+    ],
   },
   {
     title: 'RescueNet est-il officiel ?',
@@ -31,11 +36,21 @@ const questions = [
 export function HelpFaqScreen() {
   const { colors } = useTheme();
   const [open, setOpen] = useState<number | null>(null);
+  const [failedNumber, setFailedNumber] = useState<string | null>(null);
+
+  const dial = async (number: string) => {
+    setFailedNumber(null);
+    try {
+      await Linking.openURL(`tel:${number}`);
+    } catch {
+      setFailedNumber(number);
+    }
+  };
 
   return (
     <ScrollView contentContainerStyle={[styles.page, { backgroundColor: colors.background }]}>
       <EmergencyCallBar />
-      {questions.map(({ title, answer }, index) => {
+      {questions.map(({ title, answer, contacts }, index) => {
         const expanded = open === index;
         return (
           <StaggeredView key={title} delay={index * 40}>
@@ -50,6 +65,20 @@ export function HelpFaqScreen() {
                 <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={20} color={colors.textSecondary} />
               </TouchableOpacity>
               {expanded && <Text style={[styles.answer, { color: colors.textSecondary }]}>{answer}</Text>}
+              {expanded && contacts?.map(({ service, number }) => (
+                <SecondaryButton
+                  key={number}
+                  title={`${service} · ${number}`}
+                  tone="danger"
+                  onPress={() => dial(number)}
+                  style={{ marginBottom: spacing.sm }}
+                />
+              ))}
+              {expanded && contacts && failedNumber && (
+                <Text accessibilityRole="alert" style={[styles.answer, { color: colors.dangerDark }]}>
+                  Téléphone indisponible. Composez le {failedNumber} manuellement.
+                </Text>
+              )}
             </Card>
           </StaggeredView>
         );

@@ -1,4 +1,5 @@
 import React from 'react';
+import { Linking } from 'react-native';
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import { AuthProvider } from '../src/contexts/AuthContext';
 import { DraftsProvider } from '../src/contexts/DraftsContext';
@@ -17,6 +18,18 @@ jest.mock('../src/services/authService', () => ({
 }));
 
 afterEach(() => jest.restoreAllMocks());
+
+it('ouvre les trois numéros marocains et affiche le numéro si le téléphone est indisponible', async () => {
+  const dial = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+  const view = await render(<HelpFaqScreen />);
+  await fireEvent.press(view.getByText('Que faire en urgence réelle ?'));
+  await fireEvent.press(view.getByText(/Police .*19$/));
+  await fireEvent.press(view.getByText(/Gendarmerie Royale .*177$/));
+  dial.mockRejectedValueOnce(new Error('Téléphone indisponible'));
+  await fireEvent.press(view.getByText('Protection civile · 15'));
+  expect(dial.mock.calls).toEqual([['tel:19'], ['tel:177'], ['tel:15']]);
+  expect(await view.findByText(/Composez le 15 manuellement/)).toBeTruthy();
+});
 
 it('ouvre une seule réponse à la fois et permet de la refermer', async () => {
   const view = await render(<HelpFaqScreen />);
