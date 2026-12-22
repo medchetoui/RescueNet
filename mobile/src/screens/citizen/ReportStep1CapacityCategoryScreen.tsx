@@ -40,7 +40,7 @@ export function ReportStep1CapacityCategoryScreen({ navigation }: Props) {
 
       <View style={styles.card}>
         <SelectField
-          label="En quelle qualité signalez-vous ?"
+          label="Votre rôle"
           options={REPORTING_CAPACITIES}
           value={capacity}
           onChange={setCapacity}
@@ -64,7 +64,7 @@ export function ReportStep1CapacityCategoryScreen({ navigation }: Props) {
                   color={selected ? colors.navy : colors.textSecondary}
                 />
                 <Text style={[styles.catText, selected && styles.catTextSelected]}>
-                  {item.label}
+                  {item.code === 'circulation' ? 'Accident' : item.code === 'urgence_medicale' ? 'Médical' : item.label}
                 </Text>
               </TouchableOpacity>
             );
@@ -72,7 +72,7 @@ export function ReportStep1CapacityCategoryScreen({ navigation }: Props) {
         </View>
 
         <PrimaryButton
-          title="Continuer vers les détails"
+          title="Continuer"
           onPress={handleContinue}
           loading={busy}
           style={styles.nextBtn}

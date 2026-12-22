@@ -1,7 +1,8 @@
 import React from 'react';
 import { Linking, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radii, spacing } from '../theme';
+import { useTheme } from '../contexts/ThemeContext';
+import { ThemeColors, radii, spacing } from '../theme';
 import { EMERGENCY_CALL_WARNING } from '../utils/constants';
 
 interface Props {
@@ -15,6 +16,8 @@ export function EmergencyCallBar({
   onDialerOpened,
   onOpenDirectory,
 }: Props) {
+  const { colors } = useTheme();
+  const styles = React.useMemo(() => makeStyles(colors), [colors]);
   const handleOpenDialer = async () => {
     try {
       await Linking.openURL('tel:');
@@ -62,11 +65,11 @@ export function EmergencyCallBar({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   container: {
     backgroundColor: colors.dangerSoft,
     borderWidth: 1,
-    borderColor: '#FCA5A5',
+    borderColor: colors.danger,
     borderRadius: radii.md,
     padding: spacing.md,
     marginBottom: spacing.md,
@@ -85,6 +88,7 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   title: {
+    flexShrink: 1,
     fontSize: 14,
     fontWeight: '700',
     color: colors.dangerDark,
@@ -95,6 +99,7 @@ const styles = StyleSheet.create({
     lineHeight: 17,
   },
   actions: {
+    flexWrap: 'wrap',
     flexDirection: 'row',
     gap: spacing.sm,
   },
