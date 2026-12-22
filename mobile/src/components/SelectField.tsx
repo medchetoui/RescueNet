@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { colors, radii, spacing, typography } from '../theme';
+import { useTheme } from '../contexts/ThemeContext';
+import { ThemeColors, radii, spacing, typography } from '../theme';
 
 export interface SelectOption<T extends string = string> {
   value: T;
@@ -25,6 +26,8 @@ export function SelectField<T extends string = string>({
   error,
   horizontal = false,
 }: Props<T>) {
+  const { colors } = useTheme();
+  const styles = React.useMemo(() => makeStyles(colors), [colors]);
   return (
     <View style={styles.container}>
       <Text style={styles.label}>{label}</Text>
@@ -65,12 +68,12 @@ export function SelectField<T extends string = string>({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   container: {
     marginBottom: spacing.md,
   },
   label: {
-    ...typography.label,
+    ...typography.label, color: colors.textPrimary,
     marginBottom: spacing.xs,
   },
   optionsWrap: {
@@ -103,7 +106,7 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
   },
   optionLabelSelected: {
-    color: colors.navy,
+    color: colors.textPrimary,
   },
   optionDesc: {
     fontSize: 13,
@@ -111,7 +114,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   optionDescSelected: {
-    color: colors.navyDark,
+    color: colors.textPrimary,
   },
   errorText: {
     color: colors.danger,

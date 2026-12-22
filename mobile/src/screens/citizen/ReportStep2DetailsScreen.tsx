@@ -5,6 +5,8 @@ import * as ImagePicker from 'expo-image-picker';
 import { Ionicons } from '@expo/vector-icons';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import {
+  Card,
+  StaggeredView,
   EmergencyCallBar,
   ErrorState,
   InputField,
@@ -15,7 +17,8 @@ import {
 import { useDrafts } from '../../contexts/DraftsContext';
 import { DangerLevelValue, InjuriesValue, LocalPhotoPending } from '../../models/types';
 import { generateRandomSecret } from '../../storage/secureStorage';
-import { colors, radii, spacing, typography } from '../../theme';
+import { useTheme } from '../../contexts/ThemeContext';
+import { ThemeColors, radii, spacing, typography } from '../../theme';
 import { DANGER_OPTIONS, INJURIES_OPTIONS } from '../../utils/constants';
 import { incidentDescriptionSchema } from '../../utils/validation';
 import { RootStackParamList } from '../../navigation/types';
@@ -25,6 +28,8 @@ const MAX_PHOTOS = 3;
 const MAX_BYTES = 5 * 1024 * 1024;
 
 export function ReportStep2DetailsScreen({ route, navigation }: Props) {
+  const { colors } = useTheme();
+  const styles = React.useMemo(() => makeStyles(colors), [colors]);
   const { draftId } = route.params;
   const { drafts, saveDraft } = useDrafts();
   const draft = drafts.find((d) => d.localId === draftId);
@@ -46,7 +51,7 @@ export function ReportStep2DetailsScreen({ route, navigation }: Props) {
   if (!draft) {
     return (
       <View style={styles.container}>
-        <ErrorState message="Ce signalement a déjà été transmis ou le brouillon a expiré." />
+        <ErrorState message="Signalement déjà transmis ou brouillon expiré." />
         <PrimaryButton
           title="Retour à l’accueil"
           onPress={() => navigation.navigate('PublicHome')}
@@ -150,13 +155,16 @@ export function ReportStep2DetailsScreen({ route, navigation }: Props) {
         onOpenDirectory={() => navigation.navigate('ContactsDirectory')}
       />
 
-      <Text style={styles.stepLabel}>Étape 2 / 4 — Description et gravité observée</Text>
+      <StaggeredView delay={60}>
+        <Text style={styles.stepLabel}>Étape 2 / 4 — Description et gravité observée</Text>
+      </StaggeredView>
 
-      <View style={styles.card}>
+      <Card>
         {errorMsg ? <ErrorState message={errorMsg} /> : null}
 
         <InputField
-          label={`Récit des faits (${2000 - description.length} caractères restants)`}
+          label="Faits observés"
+        helperText={`Facultatif · ${description.length}/2000`}
           value={description}
           onChangeText={(t) => setDescription(t.slice(0, 2000))}
           multiline
@@ -164,7 +172,8 @@ export function ReportStep2DetailsScreen({ route, navigation }: Props) {
         />
 
         <InputField
-          label={`Précisions complémentaires (${500 - additionalInfo.length} restants)`}
+          label="Précisions"
+        helperText={`Facultatif · ${additionalInfo.length}/500`}
           value={additionalInfo}
           onChangeText={(t) => setAdditionalInfo(t.slice(0, 500))}
           multiline
@@ -172,12 +181,12 @@ export function ReportStep2DetailsScreen({ route, navigation }: Props) {
         />
 
         <InputField
-          label="Nombre de personnes concernées (laisser vide si inconnu)"
+          label="Personnes"
           value={peopleCountText}
           onChangeText={setPeopleCountText}
           keyboardType="number-pad"
           placeholder="Inconnu"
-          helperText="Une absence de réponse reste enregistrée comme « Inconnu », jamais zéro."
+          helperText="Laissez vide si le nombre est inconnu."
         />
 
         <SelectField
@@ -198,11 +207,10 @@ export function ReportStep2DetailsScreen({ route, navigation }: Props) {
 
         <View style={styles.photoSection}>
           <Text style={styles.photoTitle}>
-            Photographies facultatives ({photos.length}/{MAX_PHOTOS})
+            Photos facultatives ({photos.length}/{MAX_PHOTOS})
           </Text>
           <Text style={styles.photoHint}>
-            Ne vous approchez jamais du danger pour prendre une photo. Le signalement fonctionne
-            sans image.
+            Restez à distance du danger.
           </Text>
 
           <View style={styles.photoGrid}>
@@ -221,7 +229,7 @@ export function ReportStep2DetailsScreen({ route, navigation }: Props) {
 
           {photos.length < MAX_PHOTOS ? (
             <SecondaryButton
-              title="Ajouter une photo (JPEG/PNG, max 5 Mo)"
+              title="Ajouter une photo (5 Mo max.)"
               onPress={handlePickPhoto}
             />
           ) : null}
@@ -232,24 +240,17 @@ export function ReportStep2DetailsScreen({ route, navigation }: Props) {
           onPress={handleNext}
           style={styles.nextBtn}
         />
-      </View>
+      </Card>
     </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   container: { padding: spacing.lg, backgroundColor: colors.background, flexGrow: 1 },
-  stepLabel: { fontSize: 13, fontWeight: '700', color: colors.navy, marginBottom: spacing.sm },
-  card: {
-    backgroundColor: colors.surface,
-    borderRadius: radii.lg,
-    padding: spacing.lg,
-    borderWidth: 1,
-    borderColor: colors.borderLight,
-  },
+  stepLabel: { fontSize: 13, fontWeight: '700', color: colors.textPrimary, marginBottom: spacing.sm },
   photoSection: { marginTop: spacing.sm, marginBottom: spacing.md },
   photoTitle: { ...typography.label },
-  photoHint: { ...typography.caption, marginTop: 2, marginBottom: spacing.sm },
+  photoHint: { ...typography.caption, color: colors.textSecondary, marginTop: 2, marginBottom: spacing.sm },
   photoGrid: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.sm },
   thumbWrap: { position: 'relative' },
   thumb: { width: 84, height: 84, borderRadius: radii.sm, backgroundColor: colors.borderLight },

@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import {
+  Card,
+  StaggeredView,
   EmptyState,
   ErrorState,
   IncidentCard,
@@ -12,7 +14,8 @@ import { useDrafts } from '../../contexts/DraftsContext';
 import { IncidentStatus, IncidentSummary } from '../../models/types';
 import { extractApiErrorMessage } from '../../services/api';
 import { fetchIncidents } from '../../services/incidentsService';
-import { colors, radii, spacing, typography } from '../../theme';
+import { useTheme } from '../../contexts/ThemeContext';
+import { ThemeColors, radii, spacing, typography } from '../../theme';
 import { formatCasablancaDate } from '../../utils/constants';
 
 type Props = NativeStackScreenProps<any, 'IncidentHistory'>;
@@ -26,6 +29,8 @@ const FILTER_OPTIONS: Array<{ value: '' | IncidentStatus; label: string }> = [
 ];
 
 export function IncidentHistoryScreen({ navigation }: Props) {
+  const { colors } = useTheme();
+  const styles = React.useMemo(() => makeStyles(colors), [colors]);
   const { drafts } = useDrafts();
   const [statusFilter, setStatusFilter] = useState<'' | IncidentStatus>('');
   const [incidents, setIncidents] = useState<IncidentSummary[]>([]);
@@ -81,21 +86,23 @@ export function IncidentHistoryScreen({ navigation }: Props) {
       </ScrollView>
 
       {pendingDrafts.length > 0 ? (
-        <View style={styles.draftsBox}>
-          <Text style={styles.draftsTitle}>Non transmis ({pendingDrafts.length})</Text>
-          {pendingDrafts.map((d) => (
-            <TouchableOpacity
-              key={d.localId}
-              style={styles.draftItem}
-              onPress={() => navigation.navigate('ReportStep4', { draftId: d.localId })}
-            >
-              <Text style={styles.draftName}>
-                {d.serverReference || d.incidentType} • {d.transmissionStatus}
-              </Text>
-              <Text style={styles.draftDate}>{formatCasablancaDate(d.createdAt)}</Text>
-            </TouchableOpacity>
-          ))}
-        </View>
+        <StaggeredView delay={60}>
+          <Card style={styles.draftsBox}>
+            <Text style={styles.draftsTitle}>Non transmis ({pendingDrafts.length})</Text>
+            {pendingDrafts.map((d) => (
+              <TouchableOpacity
+                key={d.localId}
+                style={styles.draftItem}
+                onPress={() => navigation.navigate('ReportStep4', { draftId: d.localId })}
+              >
+                <Text style={styles.draftName}>
+                  {d.serverReference || d.incidentType} • {d.transmissionStatus}
+                </Text>
+                <Text style={styles.draftDate}>{formatCasablancaDate(d.createdAt)}</Text>
+              </TouchableOpacity>
+            ))}
+          </Card>
+        </StaggeredView>
       ) : null}
 
       {loading ? <LoadingState /> : null}
@@ -118,9 +125,9 @@ export function IncidentHistoryScreen({ navigation }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   container: { padding: spacing.lg, backgroundColor: colors.background, flexGrow: 1 },
-  title: { ...typography.title, color: colors.navy, marginBottom: spacing.sm },
+  title: { ...typography.title, color: colors.textPrimary, marginBottom: spacing.sm },
   filters: { flexGrow: 0, marginBottom: spacing.md },
   chip: { minHeight: 38, marginRight: spacing.xs, paddingHorizontal: spacing.md },
   draftsBox: {
@@ -129,7 +136,7 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     marginBottom: spacing.md,
   },
-  draftsTitle: { fontWeight: '700', color: '#92400E', marginBottom: spacing.xs },
+  draftsTitle: { fontWeight: '700', color: colors.textPrimary, marginBottom: spacing.xs },
   draftItem: { paddingVertical: spacing.xs },
   draftName: { fontWeight: '600', color: colors.textPrimary, fontSize: 13 },
   draftDate: { fontSize: 11, color: colors.textSecondary },
