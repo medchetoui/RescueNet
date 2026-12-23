@@ -161,6 +161,9 @@ class Incident(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
     is_purged = models.BooleanField(default=False)
     retention_expires_at = models.DateTimeField(null=True, blank=True)
+    # Choix du déclarant pour un accident de circulation (AS-MB-01)
+    needs_insurance = models.BooleanField(default=False)
+    insurance_company = models.CharField(max_length=120, blank=True, default="")
 
     if TYPE_CHECKING:
         author_id: uuid.UUID | None

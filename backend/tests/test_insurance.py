@@ -88,3 +88,26 @@ def test_claim_privacy_and_permissions(api_client, demo_users, ref_data, insurer
 def test_only_road_accidents_can_be_transferred(api_client, demo_users, ref_data, insurers):
     incident_id = create_incident(api_client, ref_data, incident_type="incendie")
     assert transfer(api_client, demo_users["coord1"], incident_id).status_code == 400
+
+
+@pytest.mark.django_db
+def test_citizen_insurance_choice_is_stored(api_client, demo_users, ref_data):
+    for incident_type, expected in (("circulation", True), ("incendie", False)):
+        api_client.force_authenticate(user=None)
+        response = api_client.post(
+            "/api/v1/incidents/",
+            {
+                "reporting_capacity": "victime",
+                "incident_type": incident_type,
+                "location": {"landmark": "Pont A", "zone_id": ref_data["zone_anfa"].id},
+                "needs_insurance": True,
+                "insurance_company": "Assurance Démo",
+            },
+            format="json",
+            HTTP_IDEMPOTENCY_KEY=f"idem-choice-{incident_type}",
+        )
+        assert response.status_code == 201
+        api_client.force_authenticate(user=demo_users["coord1"])
+        detail = api_client.get(f"/api/v1/incidents/{response.data['id']}/").data
+        assert detail["needs_insurance"] is expected
+        assert detail["insurance_company"] == ("Assurance Démo" if expected else "")
