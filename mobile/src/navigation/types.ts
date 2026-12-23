@@ -28,4 +28,5 @@ export type RootStackParamList = {
   TeamDashboard: undefined;
   TeamMissionDetail: { missionId: string };
   CitizenRoot: undefined;
+  InsurerDashboard: undefined;
 };

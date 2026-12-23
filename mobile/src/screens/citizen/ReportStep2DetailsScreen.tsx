@@ -42,6 +42,8 @@ export function ReportStep2DetailsScreen({ route, navigation }: Props) {
   );
   const [photos, setPhotos] = useState<LocalPhotoPending[]>(draft?.photos || []);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [needsInsurance, setNeedsInsurance] = useState(draft?.needsInsurance ?? false);
+  const [insuranceCompany, setInsuranceCompany] = useState(draft?.insuranceCompany ?? '');
 
   if (!draft) {
     return (
@@ -138,6 +140,8 @@ export function ReportStep2DetailsScreen({ route, navigation }: Props) {
       injuries: parsed.data.injuries,
       dangerLevel: parsed.data.dangerLevel,
       photos,
+      needsInsurance: draft.incidentType === 'circulation' && needsInsurance,
+      insuranceCompany: needsInsurance ? insuranceCompany.trim() : '',
     };
     await saveDraft(updated);
     navigation.navigate('ReportStep3', { draftId: draft.localId });
@@ -196,6 +200,31 @@ export function ReportStep2DetailsScreen({ route, navigation }: Props) {
           horizontal
         />
 
+        {draft.incidentType === 'circulation' ? (
+          <View style={styles.photoSection}>
+            <TouchableOpacity
+              onPress={() => setNeedsInsurance((v) => !v)}
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: needsInsurance }}
+              style={styles.checkRow}
+            >
+              <Ionicons
+                name={needsInsurance ? 'checkbox' : 'square-outline'}
+                size={24}
+                color={colors.navy}
+              />
+              <Text style={styles.photoTitle}>Besoin d’un constatateur / assurance ?</Text>
+            </TouchableOpacity>
+            {needsInsurance ? (
+              <InputField
+                label="Compagnie d’assurance"
+                value={insuranceCompany}
+                onChangeText={(t) => setInsuranceCompany(t.slice(0, 120))}
+              />
+            ) : null}
+          </View>
+        ) : null}
+
         <View style={styles.photoSection}>
           <Text style={styles.photoTitle}>
             Photographies facultatives ({photos.length}/{MAX_PHOTOS})
@@ -248,6 +277,7 @@ const styles = StyleSheet.create({
     borderColor: colors.borderLight,
   },
   photoSection: { marginTop: spacing.sm, marginBottom: spacing.md },
+  checkRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.sm },
   photoTitle: { ...typography.label },
   photoHint: { ...typography.caption, marginTop: 2, marginBottom: spacing.sm },
   photoGrid: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.sm },

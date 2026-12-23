@@ -40,6 +40,7 @@ import { assignMission, fetchTeams } from '../../services/missionsService';
 import { colors, radii, spacing, typography } from '../../theme';
 import { formatCasablancaDate, INCIDENT_CATEGORIES } from '../../utils/constants';
 import { RootStackParamList } from '../../navigation/types';
+import { InsuranceTransferCard } from '../insurance/InsuranceTransferCard';
 
 type Props = NativeStackScreenProps<
   RootStackParamList,
@@ -342,6 +343,11 @@ export function CoordinatorIncidentDetailScreen({ route }: Props) {
               />
             ) : null}
           </View>
+
+          {/* ASSURANCE (accidents de circulation uniquement) */}
+          {incident.effective_type_code === 'circulation' ? (
+            <InsuranceTransferCard incident={incident} />
+          ) : null}
 
           {/* CHRONOLOGIE */}
           <View style={styles.card}>

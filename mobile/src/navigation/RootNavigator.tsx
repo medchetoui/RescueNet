@@ -30,6 +30,7 @@ import { ContactsDirectoryScreen } from '../screens/shared/ContactsDirectoryScre
 import { ManualShareScreen } from '../screens/shared/ManualShareScreen';
 import { NotificationsScreen } from '../screens/shared/NotificationsScreen';
 import { VoiceAssistantScreen } from '../screens/shared/VoiceAssistantScreen';
+import { InsurerDashboardScreen } from '../screens/insurance/InsurerDashboardScreen';
 import { TeamDashboardScreen } from '../screens/team/TeamDashboardScreen';
 import { TeamMissionDetailScreen } from '../screens/team/TeamMissionDetailScreen';
 import { spacing } from '../theme';
@@ -316,6 +317,15 @@ export function RootNavigator() {
             component={ContactsDirectoryScreen}
             options={{ title: 'Annuaire' }}
           />
+        </Stack.Navigator>
+      ) : user.role === 'insurer' ? (
+        <Stack.Navigator screenOptions={stackOptions}>
+          <Stack.Screen
+            name="InsurerDashboard"
+            component={InsurerDashboardScreen}
+            options={{ title: 'Dossiers d’assurance' }}
+          />
+          <Stack.Screen name="Profile" component={ProfileScreen} options={{ title: 'Profil' }} />
         </Stack.Navigator>
       ) : user.role === 'team' ? (
         <Stack.Navigator screenOptions={stackOptions}>
