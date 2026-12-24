@@ -1,6 +1,7 @@
-import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, ViewStyle } from 'react-native';
-import { colors, radii, spacing } from '../theme';
+import React, { useRef } from 'react';
+import { Animated, Pressable, StyleSheet, Text, ViewStyle } from 'react-native';
+import { useTheme } from '../contexts/ThemeContext';
+import { radii, spacing } from '../theme';
 
 interface Props {
   title: string;
@@ -19,25 +20,55 @@ export function SecondaryButton({
   style,
   testID,
 }: Props) {
-  const borderColor = tone === 'danger' ? colors.danger : colors.navy;
-  const textColor = tone === 'danger' ? colors.danger : colors.navy;
+  const { colors, reducedMotion } = useTheme();
+  const scale = useRef(new Animated.Value(1)).current;
+
+  const borderColor = tone === 'danger' ? colors.danger : colors.border;
+  const textColor = tone === 'danger' ? colors.dangerDark : colors.textPrimary;
+
+  const pressIn = () => {
+    if (reducedMotion || disabled) return;
+    Animated.spring(scale, {
+      toValue: 0.97,
+      damping: 16,
+      stiffness: 300,
+      useNativeDriver: true,
+    }).start();
+  };
+
+  const pressOut = () => {
+    if (reducedMotion) return;
+    Animated.spring(scale, {
+      toValue: 1,
+      damping: 15,
+      stiffness: 260,
+      useNativeDriver: true,
+    }).start();
+  };
 
   return (
-    <TouchableOpacity
-      testID={testID}
-      accessibilityRole="button"
-      accessibilityLabel={title}
-      activeOpacity={0.75}
-      onPress={onPress}
-      disabled={disabled}
-      style={[
-        styles.btn,
-        { borderColor, opacity: disabled ? 0.5 : 1 },
-        style,
-      ]}
-    >
-      <Text style={[styles.text, { color: textColor }]}>{title}</Text>
-    </TouchableOpacity>
+    <Animated.View style={[{ transform: [{ scale }] }]}>
+      <Pressable
+        testID={testID}
+        accessibilityRole="button"
+        accessibilityLabel={title}
+        onPress={onPress}
+        onPressIn={pressIn}
+        onPressOut={pressOut}
+        disabled={disabled}
+        style={[
+          styles.btn,
+          {
+            backgroundColor: colors.surface,
+            borderColor,
+            opacity: disabled ? 0.5 : 1,
+          },
+          style,
+        ]}
+      >
+        <Text style={[styles.text, { color: textColor }]}>{title}</Text>
+      </Pressable>
+    </Animated.View>
   );
 }
 
@@ -45,15 +76,14 @@ const styles = StyleSheet.create({
   btn: {
     minHeight: 46,
     borderRadius: radii.md,
-    borderWidth: 1.5,
-    backgroundColor: colors.surface,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
+    borderWidth: 1.25,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 10,
     alignItems: 'center',
     justifyContent: 'center',
   },
   text: {
-    fontSize: 15,
+    fontSize: 14.5,
     fontWeight: '600',
     textAlign: 'center',
   },

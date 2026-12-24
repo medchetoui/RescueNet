@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Alert, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import * as Location from 'expo-location';
 
@@ -17,7 +17,8 @@ import {
 import { useAuth } from '../../contexts/AuthContext';
 import { useDrafts } from '../../contexts/DraftsContext';
 import { LocationSource } from '../../models/types';
-import { colors, radii, spacing, typography } from '../../theme';
+import { useTheme } from '../../contexts/ThemeContext';
+import { ThemeColors, radii, spacing, typography } from '../../theme';
 import { RootStackParamList } from '../../navigation/types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'ReportStep3'>;
@@ -31,6 +32,8 @@ const DEFAULT_REGION = {
 };
 
 export function ReportStep3LocationScreen({ route, navigation }: Props) {
+  const { colors } = useTheme();
+  const styles = React.useMemo(() => makeStyles(colors), [colors]);
   const { draftId } = route.params;
   const { drafts, saveDraft } = useDrafts();
   const { zones } = useAuth();
@@ -56,11 +59,28 @@ export function ReportStep3LocationScreen({ route, navigation }: Props) {
   const [gpsStatus, setGpsStatus] = useState<string | null>(null);
   const [mapUnavailable, setMapUnavailable] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const mapRef = useRef<{ animateToRegion: (r: typeof DEFAULT_REGION, d?: number) => void } | null>(null);
+
+  const zoomToCoord = (lat: number, lon: number) => {
+    mapRef.current?.animateToRegion(
+      {
+        latitude: lat,
+        longitude: lon,
+        latitudeDelta: 0.005,
+        longitudeDelta: 0.005,
+      },
+      600
+    );
+  };
 
   if (!draft) {
     return (
       <View style={styles.container}>
-        <ErrorState message="Brouillon introuvable." />
+        <ErrorState message="Ce signalement a déjà été transmis ou le brouillon a expiré." />
+        <PrimaryButton
+          title="Retour à l’accueil"
+          onPress={() => navigation.navigate('PublicHome')}
+        />
       </View>
     );
   }
@@ -102,6 +122,7 @@ export function ReportStep3LocationScreen({ route, navigation }: Props) {
               );
               setSource('gps');
               setIsConfirmed(false);
+              zoomToCoord(pos.coords.latitude, pos.coords.longitude);
               setGpsStatus(
                 `Position proposée (précision ± ${
                   pos.coords.accuracy ? Math.round(pos.coords.accuracy) : '?'
@@ -124,6 +145,7 @@ export function ReportStep3LocationScreen({ route, navigation }: Props) {
     setSource('map_manual');
     setAccuracy(null);
     setIsConfirmed(true);
+    zoomToCoord(coord.latitude, coord.longitude);
     setGpsStatus('Point manuel sélectionné et verrouillé.');
   };
 
@@ -184,6 +206,7 @@ export function ReportStep3LocationScreen({ route, navigation }: Props) {
         {!mapUnavailable && RNMaps ? (
           <View style={styles.mapWrap}>
             <RNMaps.default
+              ref={mapRef as never}
               style={styles.map}
               initialRegion={{
                 latitude: latitude ?? DEFAULT_REGION.latitude,
@@ -282,9 +305,9 @@ export function ReportStep3LocationScreen({ route, navigation }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   container: { padding: spacing.lg, backgroundColor: colors.background, flexGrow: 1 },
-  stepLabel: { fontSize: 13, fontWeight: '700', color: colors.navy, marginBottom: spacing.sm },
+  stepLabel: { fontSize: 13, fontWeight: '700', color: colors.textPrimary, marginBottom: spacing.sm },
   tiersAlert: {
     backgroundColor: colors.warningSoft,
     borderColor: colors.warning,
@@ -293,7 +316,7 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     marginBottom: spacing.md,
   },
-  tiersTitle: { fontWeight: '700', color: '#92400E', fontSize: 14 },
+  tiersTitle: { fontWeight: '700', color: colors.textPrimary, fontSize: 14 },
   tiersText: { fontSize: 13, color: colors.textPrimary, marginTop: 2 },
   card: {
     backgroundColor: colors.surface,
@@ -305,7 +328,7 @@ const styles = StyleSheet.create({
   gpsInfo: { fontSize: 13, color: colors.navy, fontWeight: '600', marginTop: spacing.xs },
   mapWrap: { marginTop: spacing.md },
   map: { width: '100%', height: 220, borderRadius: radii.md },
-  mapHint: { ...typography.caption, marginTop: spacing.xs },
+  mapHint: { ...typography.caption, color: colors.textSecondary, marginTop: spacing.xs },
   mapFallback: {
     marginTop: spacing.md,
     padding: spacing.md,
@@ -319,9 +342,9 @@ const styles = StyleSheet.create({
     borderRadius: radii.sm,
     marginBottom: spacing.md,
   },
-  coordText: { fontSize: 13, fontWeight: '600', color: colors.navy },
+  coordText: { fontSize: 13, fontWeight: '600', color: colors.textPrimary },
   zoneWrap: { marginBottom: spacing.md },
-  zoneLabel: { ...typography.label, marginBottom: spacing.xs },
+  zoneLabel: { ...typography.label, color: colors.textPrimary, marginBottom: spacing.xs },
   zoneRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
   zoneChip: { minHeight: 38, paddingHorizontal: spacing.md },
   nextBtn: { marginTop: spacing.sm },

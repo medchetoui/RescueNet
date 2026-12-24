@@ -11,7 +11,7 @@ import {
   ErrorState,
   IncidentCard,
   InputField,
-  LoadingState,
+  SkeletonCard,
   MapMarker,
   SecondaryButton,
 } from '../../components';
@@ -124,7 +124,7 @@ export function CoordinatorIncidentsScreen({ route, navigation }: Props) {
         </ScrollView>
       </View>
 
-      {loading && incidents.length === 0 ? <LoadingState /> : null}
+      {loading && incidents.length === 0 ? <SkeletonCard /> : null}
       {error ? <ErrorState message={error} onRetry={() => load()} /> : null}
 
       {viewMode === 'map' ? (
@@ -158,11 +158,10 @@ export function CoordinatorIncidentsScreen({ route, navigation }: Props) {
                 />
               ))}
             </RNMaps.default>
-          ) : (
+          ) : loading || error ? null : (
             <View style={{ padding: spacing.lg }}>
-              <EmptyState
-                title="Aucun repère géolocalisé pour ces filtres"
-                subtitle="Basculez sur la vue Liste pour consulter les dossiers « À localiser »."
+              <EmptyState onRetry={() => load()}
+                title="Aucun repère. Consultez la liste."
               />
             </View>
           )}
@@ -172,8 +171,8 @@ export function CoordinatorIncidentsScreen({ route, navigation }: Props) {
           contentContainerStyle={styles.listContent}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(true)} />}
         >
-          {!loading && incidents.length === 0 ? (
-            <EmptyState title="Aucun dossier correspondant aux filtres" />
+          {!loading && !error && incidents.length === 0 ? (
+            <EmptyState onRetry={() => load()} title="Aucun dossier pour ces filtres" />
           ) : null}
           {incidents.map((inc) => (
             <IncidentCard

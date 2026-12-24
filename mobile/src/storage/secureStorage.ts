@@ -90,16 +90,34 @@ export async function consumePendingRevoke(): Promise<string | null> {
 }
 
 async function encryptJson(value: unknown): Promise<string> {
-  const key = await getOrCreateEncryptionKey();
-  return CryptoJS.AES.encrypt(JSON.stringify(value), key).toString();
+  const keyHex = await getOrCreateEncryptionKey();
+  const ivBytes = await Crypto.getRandomBytesAsync(16);
+  const ivHex = Array.from(ivBytes)
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+  const key = CryptoJS.enc.Hex.parse(keyHex);
+  const iv = CryptoJS.enc.Hex.parse(ivHex);
+  const encrypted = CryptoJS.AES.encrypt(JSON.stringify(value), key, { iv });
+  return `${ivHex}:${encrypted.toString()}`;
 }
 
 async function decryptJson<T>(ciphertext: string | null, fallback: T): Promise<T> {
   if (!ciphertext) return fallback;
   try {
-    const key = await getOrCreateEncryptionKey();
-    const bytes = CryptoJS.AES.decrypt(ciphertext, key);
-    const decoded = bytes.toString(CryptoJS.enc.Utf8);
+    const keyHex = await getOrCreateEncryptionKey();
+    const sepIdx = ciphertext.indexOf(':');
+    let decoded = '';
+    if (sepIdx > 0) {
+      const ivHex = ciphertext.slice(0, sepIdx);
+      const body = ciphertext.slice(sepIdx + 1);
+      const key = CryptoJS.enc.Hex.parse(keyHex);
+      const iv = CryptoJS.enc.Hex.parse(ivHex);
+      const bytes = CryptoJS.AES.decrypt(body, key, { iv });
+      decoded = bytes.toString(CryptoJS.enc.Utf8);
+    } else {
+      const bytes = CryptoJS.AES.decrypt(ciphertext, keyHex);
+      decoded = bytes.toString(CryptoJS.enc.Utf8);
+    }
     if (!decoded) return fallback;
     return JSON.parse(decoded) as T;
   } catch {

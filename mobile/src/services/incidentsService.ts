@@ -210,3 +210,63 @@ export async function fetchAIHealth(): Promise<{
   const resp = await apiClient.get('/ai/status/');
   return resp.data;
 }
+
+export type AssistantStep = 'situation' | 'details' | 'location' | 'review';
+
+export interface VoiceAssistantReply {
+  reply: string;
+  next_step: AssistantStep;
+  suggested_reporting_capacity: 'victime' | 'temoin' | 'tiers';
+  suggested_category:
+    | 'circulation'
+    | 'incendie'
+    | 'inondation'
+    | 'accident_domestique'
+    | 'urgence_medicale'
+    | 'autre_danger';
+  suggested_injuries: 'oui' | 'non' | 'inconnu';
+  suggested_danger: 'faible' | 'modere' | 'eleve' | 'inconnu';
+  suggested_people_count: number | null;
+  suggested_landmark: string;
+  extracted_description: string;
+  ready_to_submit: boolean;
+  ollama_used: boolean;
+  model_name: string;
+}
+
+export async function askVoiceAssistant(
+  message: string,
+  history: Array<{ role: 'user' | 'ai'; text: string }> = [],
+  current_step: AssistantStep = 'situation',
+  collected: Record<string, unknown> = {}
+): Promise<VoiceAssistantReply> {
+  const resp = await apiClient.post<VoiceAssistantReply>(
+    '/ai/assistant/',
+    { message, history, current_step, collected },
+    { timeout: 35000 }
+  );
+  return resp.data;
+}
+
+export async function transcribeAudio(
+  uri: string
+): Promise<{ text: string; language: string }> {
+  const form = new FormData();
+  const ext = uri.split('.').pop()?.toLowerCase() || 'm4a';
+  const mime = ext === 'wav' ? 'audio/wav' : ext === 'mp3' ? 'audio/mpeg' : 'audio/m4a';
+  form.append('file', {
+    uri,
+    name: `voice_${Date.now()}.${ext}`,
+    type: mime,
+  } as unknown as Blob);
+
+  const resp = await apiClient.post<{ text: string; language: string }>(
+    '/ai/transcribe/',
+    form,
+    {
+      headers: { 'Content-Type': 'multipart/form-data' },
+      timeout: 60000,
+    }
+  );
+  return resp.data;
+}

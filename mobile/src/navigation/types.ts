@@ -18,6 +18,8 @@ export type RootStackParamList = {
     trackingSecret?: string;
     serviceCategory?: string;
   } | undefined;
+  HelpFaq: undefined;
+  VoiceAssistant: undefined;
   Notifications: undefined;
   CoordinatorRoot: undefined;
   CoordinatorDashboard: undefined;

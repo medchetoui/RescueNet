@@ -1,10 +1,13 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { IncidentHistoryItem } from '../models/types';
-import { colors, spacing, typography } from '../theme';
+import { useTheme } from '../contexts/ThemeContext';
+import { ThemeColors, spacing, typography } from '../theme';
 import { formatCasablancaDate, HISTORY_ACTION_LABELS } from '../utils/constants';
 
 export function IncidentTimeline({ events }: { events: IncidentHistoryItem[] }) {
+  const { colors } = useTheme();
+  const styles = React.useMemo(() => makeStyles(colors), [colors]);
   if (!events.length) {
     return <Text style={styles.empty}>Aucun événement enregistré.</Text>;
   }
@@ -35,12 +38,12 @@ export function IncidentTimeline({ events }: { events: IncidentHistoryItem[] }) 
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   list: {
     marginTop: spacing.xs,
   },
   empty: {
-    ...typography.caption,
+    ...typography.caption, color: colors.textSecondary,
   },
   row: {
     flexDirection: 'row',

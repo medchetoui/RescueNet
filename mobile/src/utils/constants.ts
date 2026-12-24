@@ -24,7 +24,7 @@ export const REPORTING_CAPACITIES: Array<{
   {
     value: 'tiers',
     label: 'Tiers',
-    description: 'Je signale pour une autre personne, éventuellement à distance.',
+    description: 'Je signale pour une autre personne.',
   },
 ];
 
@@ -102,4 +102,4 @@ export const PROTOTYPE_DISCLAIMER =
   'RescueNet est un prototype universitaire d’assistance et de coordination. Il ne remplace pas les services officiels de secours.';
 
 export const EMERGENCY_CALL_WARNING =
-  'En cas d’urgence réelle, restez à distance du danger et appelez directement les services compétents.';
+  'Restez à distance. Appelez directement les secours.';
