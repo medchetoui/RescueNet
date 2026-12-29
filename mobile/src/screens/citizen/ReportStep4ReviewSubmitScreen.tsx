@@ -9,13 +9,16 @@ import {
 } from '../../components';
 import { useDrafts } from '../../contexts/DraftsContext';
 import { LocalIncidentDraft } from '../../models/types';
-import { colors, radii, spacing, typography } from '../../theme';
+import { useTheme } from '../../contexts/ThemeContext';
+import { ThemeColors, radii, spacing, typography } from '../../theme';
 import { formatCasablancaDate, INCIDENT_CATEGORIES } from '../../utils/constants';
 import { RootStackParamList } from '../../navigation/types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'ReportStep4'>;
 
 export function ReportStep4ReviewSubmitScreen({ route, navigation }: Props) {
+  const { colors } = useTheme();
+  const styles = React.useMemo(() => makeStyles(colors), [colors]);
   const { draftId } = route.params;
   const { drafts, transmitDraft, retryPhotoUpload, deleteDraft } = useDrafts();
   const initialDraft = drafts.find((d) => d.localId === draftId);
@@ -275,15 +278,15 @@ export function ReportStep4ReviewSubmitScreen({ route, navigation }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   container: { padding: spacing.lg, backgroundColor: colors.background, flexGrow: 1 },
-  stepLabel: { fontSize: 13, fontWeight: '700', color: colors.navy, marginBottom: spacing.sm },
+  stepLabel: { fontSize: 13, fontWeight: '700', color: colors.textPrimary, marginBottom: spacing.sm },
   statusBox: { borderRadius: radii.md, padding: spacing.md, marginBottom: spacing.md, borderWidth: 1 },
   statusSending: { backgroundColor: colors.infoSoft, borderColor: colors.info },
   statusOk: { backgroundColor: colors.successSoft, borderColor: colors.success },
   statusWarn: { backgroundColor: colors.warningSoft, borderColor: colors.warning },
   statusTitle: { fontSize: 16, fontWeight: '700', color: colors.textPrimary },
-  refText: { fontSize: 18, fontWeight: '800', color: colors.navy, marginTop: 4 },
+  refText: { fontSize: 18, fontWeight: '800', color: colors.textPrimary, marginTop: 4 },
   statusSub: { fontSize: 13, color: colors.textPrimary, marginTop: 4 },
   secretBox: {
     marginTop: spacing.sm,
@@ -301,14 +304,14 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.borderLight,
   },
-  sectionTitle: { ...typography.subtitle, marginBottom: spacing.sm },
+  sectionTitle: { ...typography.subtitle, color: colors.textPrimary, marginBottom: spacing.sm },
   row: {
     paddingVertical: spacing.sm,
     borderBottomWidth: 1,
     borderBottomColor: colors.borderLight,
   },
   label: { fontSize: 12, fontWeight: '700', color: colors.textSecondary },
-  val: { ...typography.body, marginTop: 2 },
+  val: { ...typography.body, color: colors.textPrimary, marginTop: 2 },
   photoStatusRow: { marginTop: 4 },
   photoLine: { fontSize: 13, color: colors.textSecondary },
   editRow: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md },

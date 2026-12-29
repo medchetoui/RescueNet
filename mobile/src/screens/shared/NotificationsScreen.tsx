@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { EmptyState, ErrorState, LoadingState, SecondaryButton } from '../../components';
+import { EmptyState, ErrorState, SkeletonCard, SecondaryButton } from '../../components';
 import { NotificationItem } from '../../models/types';
 import { extractApiErrorMessage } from '../../services/api';
 import {
@@ -67,12 +67,11 @@ export function NotificationsScreen({ navigation }: Props) {
         ) : null}
       </View>
 
-      {loading ? <LoadingState /> : null}
+      {loading ? <SkeletonCard /> : null}
       {error ? <ErrorState message={error} onRetry={() => load()} /> : null}
       {!loading && !error && items.length === 0 ? (
-        <EmptyState
+        <EmptyState onRetry={() => load()}
           title="Aucun avis pour le moment"
-          subtitle="Les mises à jour de vos dossiers et missions apparaîtront ici."
           icon="notifications-outline"
         />
       ) : null}

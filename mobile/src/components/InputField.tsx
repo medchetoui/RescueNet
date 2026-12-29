@@ -91,8 +91,8 @@ export function InputField({
   const labelColor = error
     ? colors.danger
     : isFocused
-    ? colors.navy
-    : colors.textMuted;
+    ? colors.textPrimary
+    : colors.textSecondary;
 
   const labelTranslateY = floatAnim.interpolate({
     inputRange: [0, 1],
@@ -128,6 +128,7 @@ export function InputField({
           numberOfLines={1}
           style={[
             styles.floatingLabel,
+            { right: rightSlot || success ? 48 : 14 },
             {
               color: labelColor,
               transform: [
@@ -143,7 +144,7 @@ export function InputField({
         <TextInput
           value={value}
           accessibilityLabel={label}
-          placeholderTextColor="transparent"
+          placeholderTextColor={colors.textSecondary}
           selectionColor={colors.navy}
           onFocus={(e) => {
             setIsFocused(true);
@@ -204,7 +205,6 @@ const styles = StyleSheet.create({
   floatingLabel: {
     position: 'absolute',
     left: 14,
-    right: 48,
     top: 0,
     fontSize: 15,
     fontWeight: '600',

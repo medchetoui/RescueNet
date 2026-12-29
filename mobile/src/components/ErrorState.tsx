@@ -1,7 +1,8 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radii, spacing, typography } from '../theme';
+import { useTheme } from '../contexts/ThemeContext';
+import { ThemeColors, radii, spacing, typography } from '../theme';
 import { SecondaryButton } from './SecondaryButton';
 
 interface Props {
@@ -10,6 +11,8 @@ interface Props {
 }
 
 export function ErrorState({ message, onRetry }: Props) {
+  const { colors } = useTheme();
+  const styles = React.useMemo(() => makeStyles(colors), [colors]);
   return (
     <View style={styles.card}>
       <Ionicons name="alert-circle-outline" size={28} color={colors.danger} />
@@ -26,7 +29,7 @@ export function ErrorState({ message, onRetry }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   card: {
     backgroundColor: colors.dangerSoft,
     borderColor: colors.danger,

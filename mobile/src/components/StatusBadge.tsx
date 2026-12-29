@@ -1,7 +1,8 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { IncidentStatus } from '../models/types';
-import { colors, radii, spacing } from '../theme';
+import { useTheme } from '../contexts/ThemeContext';
+import { radii, spacing } from '../theme';
 import { STATUS_LABELS } from '../utils/constants';
 
 interface Props {
@@ -10,6 +11,7 @@ interface Props {
 }
 
 export function StatusBadge({ status, label }: Props) {
+  const { colors } = useTheme();
   const display = label || STATUS_LABELS[status as IncidentStatus] || status;
 
   let bg: string = colors.navySoft;
@@ -17,7 +19,7 @@ export function StatusBadge({ status, label }: Props) {
 
   if (status === 'nouveau' || status === 'en_verification') {
     bg = colors.warningSoft;
-    fg = '#92400E';
+    fg = colors.textPrimary;
   } else if (
     status === 'intervention_demandee' ||
     status === 'equipe_affectee' ||
@@ -27,10 +29,10 @@ export function StatusBadge({ status, label }: Props) {
     fg = colors.info;
   } else if (status === 'intervention_terminee' || status === 'cloture') {
     bg = colors.successSoft;
-    fg = colors.success;
+    fg = colors.textPrimary;
   } else if (status === 'rejete' || status === 'doublon') {
     bg = colors.dangerSoft;
-    fg = colors.danger;
+    fg = colors.dangerDark;
   }
 
   return (
@@ -42,6 +44,7 @@ export function StatusBadge({ status, label }: Props) {
 
 const styles = StyleSheet.create({
   badge: {
+    maxWidth: '100%',
     alignSelf: 'flex-start',
     borderRadius: radii.pill,
     paddingHorizontal: spacing.md,

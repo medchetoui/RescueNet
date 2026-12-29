@@ -48,21 +48,20 @@ export function HomeScreen({ navigation }: Props) {
       <StaggeredView delay={120}>
         <Card elevated style={styles.heroCard}>
           <Text style={[styles.heroTitle, { color: colors.textPrimary }]}>
-            Signaler un événement
+            Signalement
           </Text>
           <Text style={[styles.heroText, { color: colors.textSecondary }]}>
-            Indiquez uniquement les faits que vous connaissez. Aucune photo ni position GPS
-            exacte n’est obligatoire.
+            Décrivez les faits. Photo et GPS facultatifs.
           </Text>
           <PrimaryButton
             testID="start-report-button"
             title={isAuthenticated ? 'Signaler un incident' : 'Signaler sans compte'}
             variant="danger"
-            icon={<Ionicons name="alert-circle-outline" size={19} color="#FFFFFF" />}
+            icon={<Ionicons name="alert-circle-outline" size={19} color={colors.textOnAction} />}
             onPress={() => navigation.navigate('ReportStep1')}
           />
           <SecondaryButton
-            title="Assistant vocal IA guidé (Démo Qwen)"
+            title="Assistant vocal"
             onPress={() => navigation.navigate('VoiceAssistant')}
             style={{ marginTop: spacing.sm }}
           />
@@ -72,7 +71,7 @@ export function HomeScreen({ navigation }: Props) {
       {storageWarning ? (
         <StaggeredView delay={160}>
           <View style={[styles.warnBox, { backgroundColor: colors.warningSoft }]}>
-            <Text style={styles.warnText}>{storageWarning}</Text>
+            <Text style={[styles.warnText, { color: colors.textPrimary }]}>{storageWarning}</Text>
           </View>
         </StaggeredView>
       ) : null}
@@ -92,8 +91,7 @@ export function HomeScreen({ navigation }: Props) {
               Envois en attente / non confirmés ({pendingDrafts.length})
             </Text>
             <Text style={[styles.sectionCaption, { color: colors.textSecondary }]}>
-              Par sécurité, aucun ancien brouillon n’est renvoyé automatiquement. Appuyez pour
-              relire et reprendre l’envoi.
+              Relisez avant de renvoyer. Aucun renvoi automatique.
             </Text>
             {pendingDrafts.map((d) => (
               <TouchableOpacity
@@ -107,7 +105,7 @@ export function HomeScreen({ navigation }: Props) {
                       ? `${d.serverReference} (photo en attente)`
                       : `Brouillon • ${d.incidentType}`}
                   </Text>
-                  <Text style={[styles.draftStatus, { color: colors.warning }]}>
+                  <Text style={[styles.draftStatus, { color: colors.textSecondary }]}>
                     État :{' '}
                     {d.transmissionStatus === 'unconfirmed'
                       ? 'Réception non confirmée'
@@ -126,50 +124,32 @@ export function HomeScreen({ navigation }: Props) {
         </StaggeredView>
       ) : null}
 
-      <StaggeredView delay={220}>
-        <View style={styles.grid}>
-          {isAuthenticated ? (
-            <>
-              <SecondaryButton
-                title="Mon historique de dossiers"
-                onPress={() => navigation.navigate('IncidentHistory')}
-              />
-              <SecondaryButton
-                title="Avis internes"
-                onPress={() => navigation.navigate('Notifications')}
-              />
-              <SecondaryButton
-                title="Profil et paramètres"
-                onPress={() => navigation.navigate('Profile')}
-              />
-            </>
-          ) : (
-            <>
-              <SecondaryButton
-                title={`Suivre un signalement invité${
-                  guestProofs.length > 0 ? ` (${guestProofs.length})` : ''
-                }`}
-                onPress={() => navigation.navigate('GuestTracking')}
-              />
-              <SecondaryButton
-                title="Annuaire des contacts"
-                onPress={() => navigation.navigate('ContactsDirectory')}
-              />
-              <SecondaryButton
-                title="Se connecter / Créer un compte"
-                onPress={() => navigation.navigate('Login')}
-              />
-              <SecondaryButton
-                title="Paramètres serveur API"
-                onPress={() => navigation.navigate('Profile')}
-              />
-            </>
-          )}
-        </View>
-      </StaggeredView>
+      {!isAuthenticated && (
+        <StaggeredView delay={180}>
+          <View style={styles.grid}>
+            {[
+              ['GuestTracking', 'Suivi invité' + (guestProofs.length ? ' (' + guestProofs.length + ')' : '')],
+              ['Login', 'Connexion'],
+              ['Profile', 'Paramètres'],
+            ].map(([route, label]) => (
+              <TouchableOpacity key={route} accessibilityRole="link" onPress={() => navigation.navigate(route)}>
+                <Text style={[styles.link, { color: colors.textPrimary }]}>{label}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </StaggeredView>
+      )}
 
       <StaggeredView delay={260}>
-        <Text style={[styles.disclaimer, { color: colors.textMuted }]}>
+        <TouchableOpacity
+          accessibilityRole="link"
+          onPress={() => navigation.navigate('HelpFaq')}
+          style={styles.help}
+        >
+          <Ionicons name="help-circle-outline" size={20} color={colors.textPrimary} />
+          <Text style={[styles.link, { color: colors.textPrimary }]}>Aide et FAQ</Text>
+        </TouchableOpacity>
+        <Text style={[styles.disclaimer, { color: colors.textSecondary }]}>
           {PROTOTYPE_DISCLAIMER}
         </Text>
       </StaggeredView>
@@ -192,7 +172,7 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     marginBottom: spacing.md,
   },
-  warnText: { color: '#92400E', fontSize: 13, fontWeight: '600' },
+  warnText: { fontSize: 13, fontWeight: '600' },
   sectionCard: {
     borderRadius: radii.md,
     padding: spacing.md,
@@ -204,13 +184,16 @@ const styles = StyleSheet.create({
   draftRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    minHeight: 44,
     paddingVertical: spacing.sm,
     borderTopWidth: 1,
   },
   draftTitle: { fontWeight: '700', fontSize: 14 },
   draftStatus: { fontSize: 12, fontWeight: '600' },
   draftDate: { fontSize: 11 },
-  grid: { gap: spacing.sm, marginBottom: spacing.lg },
+  link: { paddingVertical: 12, fontWeight: '600' },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-evenly', gap: spacing.sm, marginBottom: spacing.lg },
+  help: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs },
   disclaimer: {
     ...typography.caption,
     textAlign: 'center',

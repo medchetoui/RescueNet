@@ -4,7 +4,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import {
   EmptyState,
   ErrorState,
-  LoadingState,
+  SkeletonCard,
   MissionCard,
   SecondaryButton,
 } from '../../components';
@@ -64,12 +64,11 @@ export function TeamDashboardScreen({ navigation }: Props) {
         <SecondaryButton title="Actualiser" onPress={() => load(true)} />
       </View>
 
-      {loading && missions.length === 0 ? <LoadingState /> : null}
+      {loading && missions.length === 0 ? <SkeletonCard /> : null}
       {error ? <ErrorState message={error} onRetry={() => load()} /> : null}
       {!loading && !error && missions.length === 0 ? (
-        <EmptyState
+        <EmptyState onRetry={() => load()}
           title="Aucune mission attribuée"
-          subtitle="Tirez vers le bas ou appuyez sur Actualiser pour vérifier les nouvelles affectations."
           icon="shield-checkmark-outline"
         />
       ) : null}

@@ -2,7 +2,8 @@ import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { IncidentSummary } from '../models/types';
-import { colors, radii, shadows, spacing, typography } from '../theme';
+import { useTheme } from '../contexts/ThemeContext';
+import { ThemeColors, radii, shadows, spacing, typography } from '../theme';
 import { formatCasablancaDate } from '../utils/constants';
 import { StatusBadge } from './StatusBadge';
 
@@ -12,6 +13,8 @@ interface Props {
 }
 
 export function IncidentCard({ incident, onPress }: Props) {
+  const { colors } = useTheme();
+  const styles = React.useMemo(() => makeStyles(colors), [colors]);
   const locText =
     incident.location?.landmark ||
     incident.location?.zone_name ||
@@ -32,7 +35,7 @@ export function IncidentCard({ incident, onPress }: Props) {
 
       <View style={styles.metaRow}>
         <Ionicons name="location-outline" size={14} color={colors.textSecondary} />
-        <Text style={styles.metaText} numberOfLines={1}>
+        <Text style={styles.metaText}>
           {locText}
         </Text>
       </View>
@@ -52,7 +55,7 @@ export function IncidentCard({ incident, onPress }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   card: {
     backgroundColor: colors.surface,
     borderRadius: radii.md,
@@ -62,6 +65,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
   },
   topRow: {
+    flexWrap: 'wrap',
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -70,10 +74,10 @@ const styles = StyleSheet.create({
   ref: {
     fontSize: 14,
     fontWeight: '700',
-    color: colors.navy,
+    color: colors.textPrimary,
   },
   category: {
-    ...typography.subtitle,
+    ...typography.subtitle, color: colors.textPrimary,
     marginTop: spacing.xs,
   },
   metaRow: {
@@ -83,10 +87,11 @@ const styles = StyleSheet.create({
     marginTop: spacing.xs,
   },
   metaText: {
-    ...typography.caption,
+    ...typography.caption, color: colors.textSecondary,
     flex: 1,
   },
   bottomRow: {
+    flexWrap: 'wrap',
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -97,6 +102,7 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   badges: {
+    flexWrap: 'wrap',
     flexDirection: 'row',
     gap: spacing.xs,
   },
