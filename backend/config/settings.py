@@ -54,6 +54,7 @@ INSTALLED_APPS = [
     "apps.contacts",
     "apps.analytics",
     "apps.audit",
+    "apps.insurance",
 ]
 
 MIDDLEWARE = [

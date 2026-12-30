@@ -29,6 +29,7 @@ def ensure_reference_data():
         (Role.COORDINATOR, "Coordinateur", ["incident:read_zone", "incident:verify", "mission:assign", "stats:read"]),
         (Role.TEAM_MEMBER, "Équipe d'intervention", ["mission:read_team", "mission:update"]),
         (Role.ADMIN, "Administrateur", ["admin:*", "stats:read"]),
+        (Role.INSURER, "Assurance", ["insurance:read_own", "insurance:update_own"]),
     ]
     roles = {}
     for code, label, perms in roles_spec:
@@ -201,6 +202,14 @@ class Command(BaseCommand):
         if not admin_user.has_usable_password():
             admin_user.set_password(demo_pw)
             admin_user.save()
+
+        insurer_user, _ = User.objects.get_or_create(
+            email="assurance1@rescuenet.demo",
+            defaults={"display_name": "Assurance Démo", "role": roles[Role.INSURER]},
+        )
+        if not insurer_user.password:
+            insurer_user.set_password(demo_pw)
+            insurer_user.save()
 
         # Annuaire de contacts configurable (aucun numéro officiel inventé)
         contacts_seed = [

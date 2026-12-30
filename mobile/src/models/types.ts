@@ -1,4 +1,4 @@
-export type UserRole = 'citizen' | 'coordinator' | 'team' | 'admin';
+export type UserRole = 'citizen' | 'coordinator' | 'team' | 'admin' | 'insurer';
 
 export type ReportingCapacity = 'victime' | 'temoin' | 'tiers';
 
@@ -188,6 +188,8 @@ export interface IncidentSummary {
 }
 
 export interface IncidentDetail extends IncidentSummary {
+  needs_insurance?: boolean;
+  insurance_company?: string;
   author_email?: string | null;
   author_name?: string | null;
   description: string;
@@ -284,6 +286,8 @@ export interface LocalPhotoPending {
 }
 
 export interface LocalIncidentDraft {
+  needsInsurance?: boolean;
+  insuranceCompany?: string;
   localId: string;
   ownerKey: string; // 'guest' ou user.id pour cloisonnement strict sur téléphone partagé
   idempotencyKey: string;

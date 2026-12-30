@@ -104,6 +104,10 @@ class IncidentCreateSerializer(serializers.Serializer):
     )
     location = LocationInputSerializer()
     client_created_at = serializers.DateTimeField(required=False, allow_null=True)
+    needs_insurance = serializers.BooleanField(required=False, default=False)
+    insurance_company = serializers.CharField(
+        max_length=120, required=False, allow_blank=True, default=""
+    )
     tracking_secret = serializers.CharField(
         required=False, allow_blank=True, min_length=16, max_length=128
     )
@@ -117,6 +121,11 @@ class IncidentCreateSerializer(serializers.Serializer):
             )
         # Convert SlugRelatedField object back to code string for service layer
         attrs["incident_type"] = attrs["incident_type"].code
+        # La demande d'assurance ne concerne que les accidents de circulation
+        if attrs["incident_type"] != IncidentType.CIRCULATION:
+            attrs["needs_insurance"] = False
+        if not attrs["needs_insurance"]:
+            attrs["insurance_company"] = ""
         return attrs
 
 
@@ -328,6 +337,8 @@ class CoordinatorIncidentDetailSerializer(IncidentListSerializer):
             "author_name",
             "description",
             "additional_info",
+            "needs_insurance",
+            "insurance_company",
             "description_version",
             "client_created_at",
             "intervention_requested_at",

@@ -12,12 +12,14 @@ class Role(models.Model):
     COORDINATOR = "coordinator"
     TEAM_MEMBER = "team"
     ADMIN = "admin"
+    INSURER = "insurer"
 
     CODE_CHOICES = [
         (CITIZEN, "Citoyen inscrit"),
         (COORDINATOR, "Coordinateur"),
         (TEAM_MEMBER, "Équipe d'intervention"),
         (ADMIN, "Administrateur"),
+        (INSURER, "Assurance"),
     ]
 
     code = models.CharField(max_length=32, unique=True, choices=CODE_CHOICES)

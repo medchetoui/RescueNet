@@ -42,6 +42,8 @@ export async function submitIncidentDraft(
     people_count: draft.peopleCount,
     injuries: draft.injuries,
     danger_level: draft.dangerLevel,
+    needs_insurance: draft.needsInsurance ?? false,
+    insurance_company: draft.insuranceCompany ?? '',
     client_created_at: draft.createdAt,
     location: {
       latitude:

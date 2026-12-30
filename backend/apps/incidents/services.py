@@ -68,6 +68,10 @@ def compute_incident_payload_hash(data: dict) -> str:
             "zone_id": loc.get("zone_id"),
         },
     }
+    # Ajouté seulement si demandé : les anciennes empreintes restent identiques
+    if data.get("needs_insurance"):
+        canonical["insurance_company"] = (data.get("insurance_company") or "").strip()
+        canonical["needs_insurance"] = True
     raw = json.dumps(canonical, sort_keys=True, ensure_ascii=False)
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
@@ -191,6 +195,8 @@ def create_incident_atomic(
                 payload_hash=payload_hash,
                 client_created_at=validated_data.get("client_created_at"),
                 retention_expires_at=timezone.now() + timedelta(days=retention_days),
+                needs_insurance=validated_data.get("needs_insurance", False),
+                insurance_company=validated_data.get("insurance_company", "").strip(),
             )
 
             Location.objects.create(
