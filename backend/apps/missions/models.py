@@ -80,14 +80,32 @@ class Intervention(models.Model):
         constraints = [
             models.UniqueConstraint(
                 fields=["incident"],
-                condition=Q(status__in=ACTIVE_STATUSES),
+                condition=Q(
+                    status__in=[
+                        "requested",
+                        "assigned",
+                        "accepted",
+                        "en_route",
+                        "on_scene",
+                        "transporting",
+                        "in_progress",
+                    ]
+                ),
                 name="unique_active_mission_per_incident",
             ),
             models.UniqueConstraint(
                 fields=["team"],
                 condition=Q(
                     team__isnull=False,
-                    status__in=ACTIVE_STATUSES,
+                    status__in=[
+                        "requested",
+                        "assigned",
+                        "accepted",
+                        "en_route",
+                        "on_scene",
+                        "transporting",
+                        "in_progress",
+                    ],
                 ),
                 name="unique_active_mission_per_team",
             ),

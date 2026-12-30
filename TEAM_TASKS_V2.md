@@ -167,15 +167,15 @@ Gérer les types d’équipes (**ambulance**, **incendie**, **secours**) et le c
 2. **AM-MB-02 — Filtre « Ambulances disponibles »**
    - Ajouter un filtre rapide dans `CoordinatorIncidentsScreen.tsx` / `CoordinatorDashboardScreen.tsx` pour visualiser les ambulances prêtes à partir.
 
-3. **AM-MB-03 — Boutons rapides de suivi (Équipe / Ambulance)**
+3. **AM-MB-03 — Boutons rapides de suivi (Équipe / Ambulance)** ✅
    - Fichier : `mobile/src/screens/team/TeamMissionDetailScreen.tsx`
    - Ajouter des boutons clairs pour faire avancer le statut en un clic :
      **Accepter → En route → Arrivé sur place → Transport vers hôpital → Mission terminée**.
    - Appliquer `useTheme()` sur les écrans coordinateur/équipe modifiés.
 
-4. **AM-QA-01 — QA, Scénario de démo & Screenshots**
+4. **AM-QA-01 — QA, Scénario de démo & Screenshots** ✅ (scénario prêt ; captures à ajouter après démo)
    - Tester le cycle complet de bout en bout (Signalement → Analyse IA → Validation Coordinateur → Ambulance assignée → Transport hôpital → Clôture).
-   - Préparer un scénario de démonstration de **5 minutes** + sauvegarder les captures d’écran dans `documentation/screenshots/`.
+   - Scénario de démonstration de **5 minutes** ajouté dans `documentation/demo_scenario.md`.
 
 ### Critères d’acceptation & Test
 - `pytest` passe pour les filtres et transitions de statuts.

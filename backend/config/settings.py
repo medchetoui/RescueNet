@@ -89,7 +89,7 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
-# Base de données : PostgreSQL par défaut (fallback SQLite uniquement si explicitement demandé pour tests isolés)
+# Base de données : PostgreSQL par défaut (compatible Docker local & Supabase PostgreSQL)
 if _env_bool("DJANGO_USE_SQLITE_FOR_TESTS", False):
     DATABASES = {
         "default": {
@@ -98,15 +98,31 @@ if _env_bool("DJANGO_USE_SQLITE_FOR_TESTS", False):
         }
     }
 else:
+    import socket
+
+    _db_host = os.environ.get("DB_HOST") or os.environ.get("POSTGRES_HOST", "localhost")
+    _db_port = os.environ.get("DB_PORT") or os.environ.get("POSTGRES_PORT", "5432")
+    _db_options = {}
+    _db_sslmode = os.environ.get("DB_SSLMODE", "").strip()
+    if _db_sslmode:
+        _db_options["sslmode"] = _db_sslmode
+    if _db_host.endswith("supabase.com"):
+        try:
+            _ipv4 = socket.getaddrinfo(_db_host, int(_db_port), socket.AF_INET)[0][4][0]
+            _db_options["hostaddr"] = str(_ipv4)
+        except OSError:
+            pass
+
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.postgresql",
-            "NAME": os.environ.get("POSTGRES_DB", "rescuenet"),
-            "USER": os.environ.get("POSTGRES_USER", "rescuenet_user"),
-            "PASSWORD": os.environ.get("POSTGRES_PASSWORD", "rescuenet_dev_password"),
-            "HOST": os.environ.get("POSTGRES_HOST", "localhost"),
-            "PORT": os.environ.get("POSTGRES_PORT", "5432"),
+            "NAME": os.environ.get("DB_NAME") or os.environ.get("POSTGRES_DB", "rescuenet"),
+            "USER": os.environ.get("DB_USER") or os.environ.get("POSTGRES_USER", "rescuenet_user"),
+            "PASSWORD": os.environ.get("DB_PASSWORD") or os.environ.get("POSTGRES_PASSWORD", "rescuenet_dev_password"),
+            "HOST": _db_host,
+            "PORT": _db_port,
             "CONN_MAX_AGE": 60,
+            "OPTIONS": _db_options,
         }
     }
 

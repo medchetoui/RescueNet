@@ -45,6 +45,19 @@ export async function recordMissionEvent(
   return resp.data;
 }
 
+export async function updateMissionStatus(
+  missionId: string,
+  payload: {
+    status: 'accepted' | 'en_route' | 'on_scene' | 'transporting' | 'completed';
+    version: number;
+    note?: string;
+    reason?: string;
+  }
+): Promise<Mission> {
+  const resp = await apiClient.post<Mission>(`/missions/${missionId}/status/`, payload);
+  return resp.data;
+}
+
 export async function fetchStatsDashboard(params?: {
   date_from?: string;
   date_to?: string;

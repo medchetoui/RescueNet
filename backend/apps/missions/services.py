@@ -44,7 +44,7 @@ def assign_mission_atomic(
     try:
         with transaction.atomic():
             mission = (
-                Intervention.objects.select_for_update()
+                Intervention.objects.select_for_update(of=("self",))
                 .select_related("incident", "incident__location")
                 .filter(id=mission_id)
                 .first()
@@ -173,7 +173,7 @@ def record_mission_event_atomic(
 
     with transaction.atomic():
         mission = (
-            Intervention.objects.select_for_update()
+            Intervention.objects.select_for_update(of=("self",))
             .select_related("incident", "team")
             .filter(id=mission_id)
             .first()
@@ -353,7 +353,7 @@ def update_mission_status_atomic(
 
     with transaction.atomic():
         mission = (
-            Intervention.objects.select_for_update()
+            Intervention.objects.select_for_update(of=("self",))
             .select_related("incident", "team")
             .filter(id=mission_id)
             .first()
