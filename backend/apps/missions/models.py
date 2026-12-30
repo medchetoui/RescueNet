@@ -8,6 +8,11 @@ from django.db.models import Q
 class Intervention(models.Model):
     STATUS_REQUESTED = "requested"
     STATUS_ASSIGNED = "assigned"
+    STATUS_ACCEPTED = "accepted"
+    STATUS_EN_ROUTE = "en_route"
+    STATUS_ON_SCENE = "on_scene"
+    STATUS_TRANSPORTING = "transporting"
+    # Kept for clients using the original, less detailed mission workflow.
     STATUS_IN_PROGRESS = "in_progress"
     STATUS_COMPLETED = "completed"
     STATUS_CANCELLED = "cancelled"
@@ -15,12 +20,31 @@ class Intervention(models.Model):
     STATUS_CHOICES = [
         (STATUS_REQUESTED, "Intervention demandée"),
         (STATUS_ASSIGNED, "Équipe affectée"),
+        (STATUS_ACCEPTED, "Prise en charge acceptée"),
+        (STATUS_EN_ROUTE, "Équipe en route"),
+        (STATUS_ON_SCENE, "Équipe arrivée sur place"),
+        (STATUS_TRANSPORTING, "Transport vers l’hôpital"),
         (STATUS_IN_PROGRESS, "Intervention en cours"),
         (STATUS_COMPLETED, "Intervention terminée"),
         (STATUS_CANCELLED, "Annulée"),
     ]
 
-    ACTIVE_STATUSES = [STATUS_REQUESTED, STATUS_ASSIGNED, STATUS_IN_PROGRESS]
+    ASSIGNED_STATUSES = [
+        STATUS_ASSIGNED,
+        STATUS_ACCEPTED,
+        STATUS_EN_ROUTE,
+        STATUS_ON_SCENE,
+        STATUS_TRANSPORTING,
+        STATUS_IN_PROGRESS,
+    ]
+    ACTIVE_STATUSES = [STATUS_REQUESTED, *ASSIGNED_STATUSES]
+    NEXT_STATUS = {
+        STATUS_ASSIGNED: STATUS_ACCEPTED,
+        STATUS_ACCEPTED: STATUS_EN_ROUTE,
+        STATUS_EN_ROUTE: STATUS_ON_SCENE,
+        STATUS_ON_SCENE: STATUS_TRANSPORTING,
+        STATUS_TRANSPORTING: STATUS_COMPLETED,
+    }
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     incident = models.ForeignKey(
@@ -56,14 +80,14 @@ class Intervention(models.Model):
         constraints = [
             models.UniqueConstraint(
                 fields=["incident"],
-                condition=Q(status__in=["requested", "assigned", "in_progress"]),
+                condition=Q(status__in=ACTIVE_STATUSES),
                 name="unique_active_mission_per_incident",
             ),
             models.UniqueConstraint(
                 fields=["team"],
                 condition=Q(
                     team__isnull=False,
-                    status__in=["requested", "assigned", "in_progress"],
+                    status__in=ACTIVE_STATUSES,
                 ),
                 name="unique_active_mission_per_team",
             ),
@@ -78,6 +102,9 @@ class MissionEvent(models.Model):
     TYPE_REQUESTED = "requested"
     TYPE_ASSIGNED = "assigned"
     TYPE_ACCEPTED = "accepted"
+    TYPE_EN_ROUTE = "en_route"
+    TYPE_ON_SCENE = "on_scene"
+    TYPE_TRANSPORTING = "transporting"
     TYPE_OBSERVATION = "observation"
     TYPE_COMPLETED = "completed"
     TYPE_COORDINATOR_RECORDED = "coordinator_recorded"
@@ -87,6 +114,9 @@ class MissionEvent(models.Model):
         (TYPE_REQUESTED, "Demande d'intervention"),
         (TYPE_ASSIGNED, "Affectation d'équipe"),
         (TYPE_ACCEPTED, "Prise en charge acceptée"),
+        (TYPE_EN_ROUTE, "Équipe en route"),
+        (TYPE_ON_SCENE, "Équipe arrivée sur place"),
+        (TYPE_TRANSPORTING, "Transport vers l’hôpital"),
         (TYPE_OBSERVATION, "Observation"),
         (TYPE_COMPLETED, "Fin confirmée"),
         (TYPE_COORDINATOR_RECORDED, "Consigné par coordinateur"),

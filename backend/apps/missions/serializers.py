@@ -87,3 +87,18 @@ class MissionEventCreateSerializer(serializers.Serializer):
     version = serializers.IntegerField(min_value=1)
     note = serializers.CharField(max_length=1500, required=False, allow_blank=True, default="")
     reason = serializers.CharField(max_length=500, required=False, allow_blank=True, default="")
+
+
+class MissionStatusUpdateSerializer(serializers.Serializer):
+    status = serializers.ChoiceField(
+        choices=[
+            (Intervention.STATUS_ACCEPTED, "Prise en charge acceptée"),
+            (Intervention.STATUS_EN_ROUTE, "Équipe en route"),
+            (Intervention.STATUS_ON_SCENE, "Équipe arrivée sur place"),
+            (Intervention.STATUS_TRANSPORTING, "Transport vers l’hôpital"),
+            (Intervention.STATUS_COMPLETED, "Intervention terminée"),
+        ]
+    )
+    version = serializers.IntegerField(min_value=1)
+    note = serializers.CharField(max_length=1500, required=False, allow_blank=True, default="")
+    reason = serializers.CharField(max_length=500, required=False, allow_blank=True, default="")

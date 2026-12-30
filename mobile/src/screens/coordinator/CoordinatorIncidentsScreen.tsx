@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Platform, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 
 const RNMaps =
   Platform.OS === 'web'
@@ -15,9 +16,10 @@ import {
   MapMarker,
   SecondaryButton,
 } from '../../components';
-import { IncidentStatus, IncidentSummary } from '../../models/types';
+import { IncidentStatus, IncidentSummary, RescueTeamType } from '../../models/types';
 import { extractApiErrorMessage } from '../../services/api';
 import { fetchIncidents } from '../../services/incidentsService';
+import { fetchMissions, fetchTeams } from '../../services/missionsService';
 import { colors, radii, spacing, typography } from '../../theme';
 
 type Props = NativeStackScreenProps<any, 'CoordinatorIncidents'>;
@@ -39,9 +41,38 @@ export function CoordinatorIncidentsScreen({ route, navigation }: Props) {
   const [unlocatedOnly, setUnlocatedOnly] = useState<boolean>(initialUnlocated);
   const [search, setSearch] = useState('');
   const [incidents, setIncidents] = useState<IncidentSummary[]>([]);
+  const [teamTypesByIncidentId, setTeamTypesByIncidentId] = useState<
+    Record<string, RescueTeamType>
+  >({});
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const loadTeamTypes = useCallback(async () => {
+    const [missions, teams] = await Promise.all([
+      fetchMissions().catch(() => []),
+      fetchTeams().catch(() => []),
+    ]);
+    const typeByTeamId = new Map<string, RescueTeamType>(
+      teams.map((team): [string, RescueTeamType] => [team.id, team.team_type])
+    );
+    const nextTeamTypesByIncidentId: Record<string, RescueTeamType> = {};
+    const seenIncidentIds = new Set<string>();
+    missions.forEach((mission) => {
+      if (seenIncidentIds.has(mission.incident_id)) return;
+      seenIncidentIds.add(mission.incident_id);
+      if (!mission.team_id) return;
+      const teamType = typeByTeamId.get(mission.team_id);
+      if (teamType) nextTeamTypesByIncidentId[mission.incident_id] = teamType;
+    });
+    setTeamTypesByIncidentId(nextTeamTypesByIncidentId);
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      void loadTeamTypes();
+    }, [loadTeamTypes])
+  );
 
   const load = useCallback(
     async (isRefresh = false) => {
@@ -49,11 +80,15 @@ export function CoordinatorIncidentsScreen({ route, navigation }: Props) {
       else setLoading(true);
       setError(null);
       try {
-        const resp = await fetchIncidents({
-          status: statusFilter || undefined,
-          unlocated: unlocatedOnly || undefined,
-          search: search.trim() || undefined,
-        });
+        const [resp] = await Promise.all([
+          fetchIncidents({
+            status: statusFilter || undefined,
+            unlocated: unlocatedOnly || undefined,
+            search: search.trim() || undefined,
+          }),
+          isRefresh ? loadTeamTypes() : Promise.resolve(),
+        ]);
+
         setIncidents(resp.results);
       } catch (err) {
         setError(extractApiErrorMessage(err, 'Impossible de charger les dossiers.'));
@@ -62,7 +97,7 @@ export function CoordinatorIncidentsScreen({ route, navigation }: Props) {
         setRefreshing(false);
       }
     },
-    [statusFilter, unlocatedOnly, search]
+    [statusFilter, unlocatedOnly, search, loadTeamTypes]
   );
 
   useEffect(() => {
@@ -150,6 +185,7 @@ export function CoordinatorIncidentsScreen({ route, navigation }: Props) {
                   categoryLabel={inc.effective_type_label}
                   status={inc.status}
                   receivedAt={inc.received_at}
+                  teamType={teamTypesByIncidentId[inc.id]}
                   onPressCallout={() =>
                     navigation.navigate('CoordinatorIncidentDetail', {
                       incidentId: inc.id,
@@ -178,6 +214,7 @@ export function CoordinatorIncidentsScreen({ route, navigation }: Props) {
             <IncidentCard
               key={inc.id}
               incident={inc}
+              teamType={teamTypesByIncidentId[inc.id]}
               onPress={() =>
                 navigation.navigate('CoordinatorIncidentDetail', {
                   incidentId: inc.id,

@@ -26,6 +26,8 @@ export type IncidentStatus =
 
 export type LocationSource = 'gps' | 'map_manual' | 'text_only' | 'coordinator_corrected';
 
+export type RescueTeamType = 'ambulance' | 'fire' | 'rescue';
+
 export type DraftTransmissionStatus =
   | 'local_draft'
   | 'pending_submission'
@@ -46,9 +48,11 @@ export interface TeamBrief {
   code: string;
   name: string;
   internal_status: 'available' | 'busy' | 'unavailable';
+  team_type?: RescueTeamType;
 }
 
 export interface RescueTeam extends TeamBrief {
+  team_type: RescueTeamType;
   zone_id: number | null;
   zone_name: string | null;
   status_label: string;
@@ -151,7 +155,16 @@ export interface Mission {
   team_id: string | null;
   team_name: string | null;
   team_code: string | null;
-  status: 'requested' | 'assigned' | 'in_progress' | 'completed' | 'cancelled';
+  status:
+    | 'requested'
+    | 'assigned'
+    | 'accepted'
+    | 'en_route'
+    | 'on_scene'
+    | 'transporting'
+    | 'in_progress'
+    | 'completed'
+    | 'cancelled';
   status_label?: string;
   instructions: string;
   final_observations: string;

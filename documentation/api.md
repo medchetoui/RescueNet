@@ -41,11 +41,14 @@ Toutes les routes métier sont préfixées par `/api/v1/`.
 
 | Méthode & Chemin | Accès | Description | Codes HTTP |
 |---|---|---|---|
-| `GET /api/v1/teams/` | Coordinateur / Admin | Équipes actives et leur disponibilité (`?status=available`) | `200`, `403` |
+| `GET /api/v1/teams/` | Coordinateur / Admin | Équipes actives; filtres combinables `?team_type=ambulance&status=available` | `200`, `403` |
 | `GET /api/v1/missions/` | Équipe / Coordinateur | Liste « Mes missions » pour l'équipe ou missions de la zone | `200`, `403` |
 | `GET /api/v1/missions/{id}/` | Équipe affectée / Coordinateur | Détail opérationnel (coordonnées déclarant masquées) | `200`, `403`, `404` |
 | `POST /api/v1/missions/{id}/assign/` | Coordinateur | Affectation transactionnelle verrouillée (`team_id`, `version`) | `200`, `409` (conflit / équipe occupée), `400` |
 | `POST /api/v1/missions/{id}/events/` | Équipe affectée / Coordinateur | Enregistre `accepted`, `observation`, `completed` avec `version` (et `reason` si saisi par coordinateur) | `200`, `409`, `400` |
+| `POST /api/v1/missions/{id}/status/` | Équipe affectée / Coordinateur | Avance d’une seule étape (`status`, `version`, `note` facultative) : `assigned` → `accepted` → `en_route` → `on_scene` → `transporting` → `completed`; chaque étape est horodatée | `200`, `403`, `404`, `409`, `400` |
+
+La mission doit déjà être affectée (`assigned`). Une équipe ne peut pas sauter d’étape; à `completed`, son statut repasse automatiquement à `available`.
 
 ---
 

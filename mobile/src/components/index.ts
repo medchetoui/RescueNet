@@ -19,3 +19,4 @@ export { Skeleton, SkeletonCard } from './Skeleton';
 export { SplashScreenOverlay } from './SplashScreenOverlay';
 export { StaggeredView } from './StaggeredView';
 export { StatusBadge } from './StatusBadge';
+export { TeamTypeBadge } from './TeamTypeBadge';
